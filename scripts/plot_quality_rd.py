@@ -20,7 +20,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
 from matplotlib.ticker import MaxNLocator, ScalarFormatter
-from plot_panels import compact_axis, label_row, panel_row
+from plot_panels import COLORS, MARKERS, LINESTYLES as LINES, compact_axis, label_row, panel_row
 
 ROOT = Path(__file__).resolve().parents[1]
 DATASETS = ("NYX", "Hurricane", "Miranda", "SCALE", "CESM", "JHTDB")
@@ -29,10 +29,6 @@ CODECS = ("ZFP", "PFPL", "SPERR", "SZ3", "Falcons")
 ALPHAS = (0.1, 0.01, 0.001, 0.0001, 0.00001)
 SIMILARITY_METRICS = ("ssim_rd", "pcc_rd")
 PLATEAU_SCORE = .999
-COLORS = {"ZFP":"#3C4248", "PFPL":"#FB9700", "SPERR":"#93999F", "SZ3":"#1F77B4", "Falcons":"#D62728"}
-MARKERS = {"ZFP":"s", "PFPL":"v", "SPERR":"o", "SZ3":"^", "Falcons":"D"}
-LINES = {"ZFP":"-.", "PFPL":"--", "SPERR":":", "SZ3":"--", "Falcons":"-"}
-
 # Keep raw field scores in the CSV.
 METRICS = {
     "ssim_rd": {"label":"SSIM", "column":"ssim", "scale":"linear", "description":"Median field SSIM versus combined bits/value."},
@@ -139,13 +135,13 @@ def collect_points(quality, baseline, audit_path, cross_root):
     return points,expected,cross_fields,sorted(f"{d}/{f}" for d,f in excluded)
 
 
-def flat_tail_limits(lookup):
+def flat_tail_limits(lookup, codecs=CODECS):
     """Find how many points to keep and the rate limit for each focused view."""
     limits = defaultdict(dict)
     point_counts = {}
     for name in SIMILARITY_METRICS:
         for dataset in DATASETS:
-            curves = [lookup[name, dataset, codec] for codec in CODECS]
+            curves = [lookup[name, dataset, codec] for codec in codecs]
             if any(len(curve) < 2 or curve[-1]["value"] < PLATEAU_SCORE for curve in curves):
                 continue
             counts = []
@@ -157,7 +153,7 @@ def flat_tail_limits(lookup):
             full_range = max(curve[-1]["bits_per_value"] for curve in curves)
             if 0 < limit < .9 * full_range:
                 limits[name][dataset] = limit
-                for codec, count in zip(CODECS, counts):
+                for codec, count in zip(codecs, counts):
                     point_counts[name, dataset, codec] = count
     return dict(limits), point_counts
 
@@ -169,7 +165,10 @@ def include_unit_score_tick(ax):
         ax.set_yticks([*ticks, 1])
 
 
-def render_figures(points, output):
+def render_figures(points, output, *, codecs=CODECS, metrics=METRICS, labels=None, unavailable=()):
+    """Use the same panels for audited field data and supplied aggregate reports."""
+    if labels is None:
+        labels = {"SZ3": "SZ3.3"}
     output.mkdir(parents=True,exist_ok=True)
     plt.rcParams.update({"font.size":11,"axes.titlesize":13,"axes.spines.top":False,
                          "axes.spines.right":False,"pdf.fonttype":42,"ps.fonttype":42})
@@ -177,17 +176,19 @@ def render_figures(points, output):
     for point in points:lookup[(point["metric"],point["dataset"],point["codec"])].append(point)
     for series in lookup.values():
         series.sort(key=lambda point: point["bits_per_value"])
-    zoom_limits, focused_counts = flat_tail_limits(lookup)
+    zoom_limits, focused_counts = flat_tail_limits(lookup, codecs)
     legend=[Line2D([],[],color=COLORS[c],marker=MARKERS[c],linestyle=LINES[c],linewidth=1.8,
-                   markerfacecolor="white",markeredgewidth=1.1,label="SZ3.3" if c=="SZ3" else c) for c in CODECS]
+                   markerfacecolor="white",markeredgewidth=1.1,label=labels.get(c,c)) for c in codecs]
     figures = []
     full_figures = []
 
     def draw_curves(ax, name, dataset, *, compact=False, focused=False):
         all_values=[]
-        for codec in CODECS:
+        for codec in codecs:
             series=lookup[name,dataset,codec]
-            if len(series)!=len(ALPHAS):raise ValueError(f"incomplete curve {name} {dataset} {codec}")
+            expected = {a for a in ALPHAS if (dataset, codec, a) not in unavailable}
+            if not series or len(series) != len(expected) or {p["alpha"] for p in series} != expected:
+                raise ValueError(f"incomplete curve {name} {dataset} {codec}")
             if focused:
                 series = series[:focused_counts[name, dataset, codec]]
             values=[r["value"] for r in series];all_values.extend(values)
@@ -198,7 +199,7 @@ def render_figures(points, output):
         return all_values
 
     def ssim_inset(ax, dataset):
-        points = [point for codec in CODECS for point in lookup["ssim_rd", dataset, codec]]
+        points = [point for codec in codecs for point in lookup["ssim_rd", dataset, codec]]
         smallest = min(point["value"] for point in points if point["alpha"] <= ALPHAS[-2])
         gap = 1 - smallest
         if not 0 < gap <= .01:
@@ -222,7 +223,7 @@ def render_figures(points, output):
         inset.grid(alpha=.25, linewidth=.6)
 
     def panel(ax,name,dataset,*,compact=False,rate_limit=None):
-        spec=METRICS[name]
+        spec=metrics[name]
         all_values=draw_curves(ax, name, dataset, compact=compact, focused=rate_limit is not None)
         if spec["scale"]=="log":
             if min(all_values)<0:raise ValueError(f"negative log-axis value: {name} {dataset}")
@@ -246,7 +247,7 @@ def render_figures(points, output):
         fig.savefig(output/(stem+".png"),dpi=180,bbox_inches="tight")
         fig.savefig(output/(stem+".pdf"),bbox_inches="tight")
         plt.close(fig);paths.append(stem)
-    for name,spec in METRICS.items():
+    for name,spec in metrics.items():
         datasets=CROSS_DATASETS if spec.get("cross") else DATASETS
         limits = zoom_limits.get(name, {})
         views = [("", limits, figures)]
@@ -261,7 +262,7 @@ def render_figures(points, output):
                     include_unit_score_tick(ax)
             xlabel = "Bit rate (bits/value) · focused range" if rate_limits else "Bit rate (bits/value)"
             label_row(fig,xlabel,spec["label"])
-            fig.legend(handles=legend,loc="upper center",ncol=len(CODECS),frameon=False,
+            fig.legend(handles=legend,loc="upper center",ncol=len(codecs),frameon=False,
                        fontsize=9,bbox_to_anchor=(.5,.99),columnspacing=1.35)
             save(fig,"datasets_"+name+suffix,paths)
             for dataset in datasets:
@@ -274,8 +275,9 @@ def render_figures(points, output):
                     include_unit_score_tick(ax)
                     if name=="ssim_rd" and rate_limit is None:
                         ssim_inset(ax, dataset)
-                    fig.legend(handles=legend,loc="upper center",ncol=len(CODECS),frameon=False,fontsize=8)
-                    fig.tight_layout(rect=(0,0,1,.93))
+                if name in SIMILARITY_METRICS or len(codecs) > 5:
+                    fig.legend(handles=legend,loc="upper center",ncol=min(5,len(codecs)),frameon=False,fontsize=8)
+                    fig.tight_layout(rect=(0,0,1,.88 if len(codecs) > 5 else .93))
                 else:
                     ax.legend(handles=legend,loc="best",fontsize=8,frameon=True)
                     fig.tight_layout()

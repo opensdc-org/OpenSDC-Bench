@@ -8,14 +8,11 @@ import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
 from matplotlib.ticker import NullLocator
 from audit_sdrbench import audit
-from plot_panels import compact_axis, label_row, panel_row
+from plot_panels import COLORS, MARKERS, LINESTYLES, compact_axis, label_row, panel_row
 ORDER=['ZFP','PFPL','SPERR','SZ3','Falcons']
 DATASET_ORDER=['NYX','Hurricane','Miranda','SCALE','CESM','JHTDB']
 DATASET_LABELS={'Hurricane':'Hurricane Isabel','SCALE':'SCALE-LETKF','CESM':'CESM-ATM'}
 LABELS={'SZ3':'SZ3.3'}
-COLORS={'ZFP':'#3C4248','PFPL':'#FB9700','SPERR':'#93999F','SZ3':'#1F77B4','Falcons':'#D62728'}
-MARKERS={'ZFP':'s','PFPL':'v','SPERR':'o','SZ3':'^','Falcons':'D'}
-LINESTYLES={'ZFP':'-.','PFPL':'--','SPERR':':','SZ3':'--','Falcons':'-'}
 THROUGHPUT_OMIT={1e-1,1e-6}
 RD_MIN_ALPHA=1e-5
 PARETO_ALPHA=1e-3
@@ -146,17 +143,62 @@ def main():
    for r in points:r[metric+'_pct_of_best']=100*(r[metric]/best)
   overall.extend(points)
  write_csv(out/'summary_overall.csv',overall)
- figdir=out/'figures';figdir.mkdir(exist_ok=True)
+ figdir=out/'figures'
+ render_figures(agg,figdir,datasets=datasets,codecs=codecs,alphas=alphas,overall=overall,
+                repetitions=cfg['repetitions'],hurricane_log_preferred=a.hurricane_log_preferred,
+                exclude=exclude,summary=summary if a.per_field else None,fields=cfg['fields'])
+ print('Complete:',len(summary),'field/config summaries;',len(agg),'dataset/config summaries;',len(list(figdir.glob('*.png'))),'figure pairs')
+
+
+def rd_rate_limit(dataset,rates):
+ """Match the notebook's minimum range, expanding to include the supplied rates."""
+ minimum=RD_WINDOWS[dataset][0][1] if dataset in RD_WINDOWS else 0
+ return max(minimum,1.025*max(rates))
+
+
+def rd_psnr_limits(dataset,values):
+ low,high=min(values),max(values)
+ pad=max(1,.02*(high-low))
+ reference=RD_WINDOWS[dataset][1] if dataset in RD_WINDOWS else (math.inf,-math.inf)
+ return min(reference[0],low-pad),max(reference[1],high+pad)
+
+
+def render_figures(agg,figdir,*,datasets,codecs,alphas,labels=LABELS,
+                   kinds=('rd','ratio','compress_MiB_s','decompress_MiB_s','throughput','pareto'),
+                   overall=None,repetitions=1,hurricane_log_preferred=False,exclude=(),
+                   summary=None,fields=(),cpu=None,unavailable=(),rd_limits=None):
+ """Draw the notebook figures from existing aggregates without rerunning codecs.
+
+ The CLI also supplies field and overall summaries. A report can select just the
+ plots for which it has measurements and explicitly identify unavailable points.
+ """
+ figdir.mkdir(parents=True,exist_ok=True)
+ metrics=('ratio','compress_MiB_s','decompress_MiB_s')
+ throughput_alphas=[alpha for alpha in alphas if alpha not in THROUGHPUT_OMIT]
+ figures=[]
  plt.rcParams.update({'font.size':11,'axes.titlesize':13,'axes.spines.top':False,'axes.spines.right':False,'pdf.fonttype':42,'ps.fonttype':42})
- def save(fig,name):
+ def save(fig,name,*,close=True):
   fig.savefig(figdir/(name+'.png'),dpi=200,bbox_inches='tight')
   fig.savefig(figdir/(name+'.pdf'),bbox_inches='tight')
-  plt.close(fig)
+  if close:plt.close(fig)
+  figures.append(name)
+ def save_rd(fig,name,axes,names,*,compact=False):
+  if rd_limits:
+   # Preserve the complete curves before applying a common reference frame.
+   save(fig,name+'_full',close=False)
+   for ax,dataset in zip(axes,names):
+    visible=[r['psnr_db'] for r in by_dataset[dataset] if r['alpha']>=RD_MIN_ALPHA
+             and r['psnr_db'] is not None and r['bits_per_value']<=rd_limits[dataset]]
+    ax.set(xlim=(0,rd_limits[dataset]),ylim=rd_psnr_limits(dataset,visible))
+   xlabel='Bit rate (bits/value) · focused range'
+   if compact:fig.supxlabel(xlabel,y=.035,fontsize=9.5)
+   else:axes[0].set_xlabel(xlabel)
+  save(fig,name)
  def rd_lines(ax,rows,ms=5,lw=1.9):
   for codec in codecs:
    rr=sorted((r for r in rows if r['codec']==codec),key=lambda r:r['bits_per_value'])
    ax.plot([r['bits_per_value'] for r in rr],[r['psnr_db'] for r in rr],color=COLORS[codec],
-    marker=MARKERS[codec],linestyle=LINESTYLES[codec],label=LABELS.get(codec,codec),ms=ms,lw=lw)
+    marker=MARKERS[codec],linestyle=LINESTYLES[codec],label=labels.get(codec,codec),ms=ms,lw=lw)
  def high_cv(row,phase):
   return (row.get(phase+'_max_field_time_cv',row.get(phase+'_time_cv')) or 0)>.3
  def panel(ax,rows,metric,title,zoom=False,compact=False):
@@ -166,16 +208,16 @@ def main():
    ax.set(xlabel='Bit rate (bits/value)',ylabel='PSNR (dB)')
    window=RD_WINDOWS.get(rows[0]['dataset']) if zoom and rows else None
    if shown:
-    xmax=max(r['bits_per_value'] for r in shown)
-    psnr=[r['psnr_db'] for r in shown]
-    pad=max(1,.02*(max(psnr)-min(psnr)))
-    reference_x,reference_y=window[:2] if window else ((0,0),(math.inf,-math.inf))
-    # Match the notebook's framing, expanding only for points outside it.
-    ax.set(xlim=(0,max(reference_x[1],1.025*xmax)),
-           ylim=(min(reference_y[0],min(psnr)-pad),max(reference_y[1],max(psnr)+pad)))
+    dataset=rows[0]['dataset'] if window else None
+    xmax=rd_rate_limit(dataset,(r['bits_per_value'] for r in shown))
+    ax.set(xlim=(0,xmax),ylim=rd_psnr_limits(dataset,[r['psnr_db'] for r in shown]))
    if window and len({r['alpha'] for r in shown})>=4:
     xzoom,yzoom=window[2]
-    ins=ax.inset_axes([.55,.11,.42,.35] if compact else [.56,.11,.39,.31])
+    box=[.55,.11,.42,.35] if compact else [.56,.11,.39,.31]
+    if rd_limits and (dataset=='Hurricane' or (compact and dataset in ('CESM','Miranda'))):
+     # Keep inset tick labels clear of additional curves in the expanded suite.
+     box=[.59,.085,.38,.28] if compact else [.60,.09,.36,.28]
+    ins=ax.inset_axes(box)
     rd_lines(ins,shown,ms=2.4 if compact else 3,lw=.9 if compact else 1.1)
     ins.set(xlim=xzoom,ylim=yzoom)
     if compact:
@@ -194,48 +236,49 @@ def main():
    displayed=alphas if metric=='ratio' else throughput_alphas
    for i,codec in enumerate(codecs):
     xx=[j+(i-(len(codecs)-1)/2)*width for j in range(len(displayed))]
-    rr=[points[codec,a] for a in displayed]
-    bars=ax.bar(xx,[r[metric] for r in rr],width*.94,color=COLORS[codec],edgecolor='#222222',
-                linewidth=.55,label=LABELS.get(codec,codec),zorder=3)
+    rr=[points[codec,a] if (rows[0]['dataset'],codec,a) not in unavailable else None for a in displayed]
+    bars=ax.bar(xx,[r[metric] if r is not None else math.nan for r in rr],width*.94,color=COLORS[codec],edgecolor='#222222',
+                linewidth=.55,label=labels.get(codec,codec),zorder=3)
     if metric!='ratio':
      for bar,r in zip(bars,rr):
-      if high_cv(r,phase):bar.set(hatch='///',linewidth=.9)
+      if r is not None and high_cv(r,phase):bar.set(hatch='///',linewidth=.9)
    ax.set_xticks(range(len(displayed)),[bound_label(a) for a in displayed],fontsize=9)
    ax.set_xlabel('Value-range relative error bound')
    if metric=='ratio':ax.set_yscale('log');ax.set_ylabel('Compression ratio')
    else:ax.set_ylabel('Throughput (MiB/s)')
    if metric=='ratio':ax.yaxis.set_minor_locator(NullLocator())
   ax.set_title(title);ax.set_axisbelow(True);ax.grid(axis='both' if metric=='rd' else 'y',alpha=.23)
- def legend(fig,ax,title=None,compact=False):
+ def legend(fig,ax,title=None,compact=False,columns=None):
   handles,labels=ax.get_legend_handles_labels()
   if compact:
    fig.legend(handles,labels,loc='upper center',bbox_to_anchor=(.5,.99),ncol=len(handles),
               frameon=False,fontsize=9,columnspacing=1.35)
    return
-  fig.legend(handles,labels,loc='lower center',bbox_to_anchor=(.5,1.005),ncol=len(handles),
+  fig.legend(handles,labels,loc='lower center',bbox_to_anchor=(.5,1.005),ncol=columns or len(handles),
              frameon=True,title=title,columnspacing=1.5)
  def notes(fig,rows,metrics=(),*,aggregate=True):
   msg=[]
   if metrics:
-   if cfg['repetitions']>1 and any(high_cv(r,phase) for r in rows if r['alpha'] in throughput_alphas for phase in metrics):
+   if repetitions>1 and any(high_cv(r,phase) for r in rows if r['alpha'] in throughput_alphas for phase in metrics):
     msg.append('Hatched bars: at least one field has timing CV >30%; all repeats retained.')
-  if aggregate and a.hurricane_log_preferred and any(r['dataset']=='Hurricane' for r in rows):
+  if aggregate and hurricane_log_preferred and any(r['dataset']=='Hurricane' for r in rows):
    msg.append('Hurricane: one representation per field, preferring supplied log10 data.')
   if msg:fig.text(.5,-.035,'  '.join(msg),ha='center',fontsize=9)
  by_dataset={d:[r for r in agg if r['dataset']==d] for d in datasets}
  def title(dataset):
   label=DATASET_LABELS.get(dataset,dataset);rows=by_dataset[dataset]
-  suffix='; log10 preferred' if dataset=='Hurricane' and a.hurricane_log_preferred else ''
+  suffix='; log10 preferred' if dataset=='Hurricane' and hurricane_log_preferred else ''
   return f"{label} ({rows[0]['dtype']}{suffix})"
  for metric,name in [('rd','rd'),('ratio','ratio'),('compress_MiB_s','compression'),('decompress_MiB_s','decompression')]:
-  if metric in metrics[1:] and not throughput_alphas:continue
+  if metric not in kinds or (metric in metrics[1:] and not throughput_alphas):continue
   if metric=='rd':
    fig,axes=panel_row(len(datasets))
    for ax,dataset in zip(axes,datasets):
     panel(ax,by_dataset[dataset],metric,dataset,zoom=True,compact=True)
     compact_axis(ax,dataset)
    label_row(fig,'Bit rate (bits/value)','PSNR (dB)')
-   legend(fig,axes[0],compact=True);notes(fig,agg);save(fig,'datasets_'+name)
+   legend(fig,axes[0],compact=True);notes(fig,agg)
+   save_rd(fig,'datasets_'+name,axes,datasets,compact=True)
    continue
   cols=min(3,len(datasets));nr=math.ceil(len(datasets)/cols)
   fig,axs=plt.subplots(nr,cols,figsize=(5.2*cols,3.8*nr),squeeze=False,constrained_layout=True)
@@ -244,32 +287,36 @@ def main():
   legend(fig,axs.flat[0])
   notes(fig,agg,(metric.split('_')[0],) if metric in metrics[1:] else ())
   save(fig,'datasets_'+name)
- if throughput_alphas:
+ if 'throughput' in kinds and throughput_alphas:
   fig,axs=plt.subplots(2,len(datasets),figsize=(4.25*len(datasets),6.6),squeeze=False,constrained_layout=True)
   for i,dataset in enumerate(datasets):
    for j,phase in enumerate(('compress','decompress')):
     ax=axs[j,i];panel(ax,by_dataset[dataset],phase+'_MiB_s',title(dataset) if j==0 else '')
     ax.set_ylabel(('Compression' if j==0 else 'Decompression')+' (MiB/s)' if i==0 else '')
-  legend(fig,axs[0,0]);notes(fig,agg,('compress','decompress'));save(fig,'datasets_throughput')
+  legend(fig,axs[0,0],title=cpu);notes(fig,agg,('compress','decompress'));save(fig,'datasets_throughput')
  for dataset,rr in by_dataset.items():
   for metric,name in [('rd','rd'),('ratio','ratio')]:
+   if metric not in kinds:continue
    fig,ax=plt.subplots(figsize=(7.4,4.7),constrained_layout=True)
-   panel(ax,rr,metric,title(dataset),zoom=True);legend(fig,ax);notes(fig,rr);save(fig,dataset+'_'+name)
-  if throughput_alphas:
+   panel(ax,rr,metric,title(dataset),zoom=True);legend(fig,ax,columns=min(5,len(codecs)));notes(fig,rr)
+   if metric=='rd':save_rd(fig,dataset+'_'+name,[ax],[dataset])
+   else:save(fig,dataset+'_'+name)
+  if 'throughput' in kinds and throughput_alphas:
    fig,axs=plt.subplots(1,2,figsize=(12,4.4),constrained_layout=True)
    panel(axs[0],rr,'compress_MiB_s',title(dataset)+' · compression')
    panel(axs[1],rr,'decompress_MiB_s',title(dataset)+' · decompression')
-   legend(fig,axs[0]);notes(fig,rr,('compress','decompress'));save(fig,dataset+'_throughput')
- if PARETO_ALPHA in alphas:
+   legend(fig,axs[0],title=cpu);notes(fig,rr,('compress','decompress'));save(fig,dataset+'_throughput')
+ if 'pareto' in kinds and PARETO_ALPHA in alphas:
   def pareto_rows(dataset,rows):
    rr=[r for r in rows if r['alpha']==PARETO_ALPHA]
    comp=nondominated(rr,'compress_MiB_s');dec=nondominated(rr,'decompress_MiB_s')
    return [{'dataset':dataset,**{k:r[k] for k in ('codec','alpha','fields','ratio','compress_MiB_s','decompress_MiB_s',
-    'compress_high_variability_fields','decompress_high_variability_fields')},
+    'compress_high_variability_fields','decompress_high_variability_fields') if k in r},
     'compress_pareto':r['codec'] in comp,'decompress_pareto':r['codec'] in dec} for r in rr]
-  all_pareto=pareto_rows('All datasets',overall)
   dataset_pareto={d:pareto_rows(d,rr) for d,rr in by_dataset.items()}
-  write_csv(out/'pareto_1e-3.csv',all_pareto+[r for rr in dataset_pareto.values() for r in rr])
+  if overall is not None:
+   all_pareto=pareto_rows('All datasets',overall)
+   write_csv(figdir.parent/'pareto_1e-3.csv',all_pareto+[r for rr in dataset_pareto.values() for r in rr])
   def pareto_panel(ax,rr,phase,heading,compact=False):
    key=phase+'_MiB_s';flag=phase+'_pareto'
    frontier=sorted({(r[key],r['ratio']) for r in rr if r[flag]})
@@ -282,20 +329,21 @@ def main():
    label='Compression' if phase=='compress' else 'Decompression'
    ax.set(title=heading,xlabel=label+' throughput (MiB/s)',ylabel='Compression ratio')
    ax.margins(x=.12,y=.15);ax.grid(alpha=.24)
-  def pareto_caption(fig,compact=False):
-   handles=[Line2D([],[],color=COLORS[c],marker=MARKERS[c],linestyle='none',label=LABELS.get(c,c)) for c in codecs]
+  def pareto_caption(fig,compact=False,single=False):
+   handles=[Line2D([],[],color=COLORS[c],marker=MARKERS[c],linestyle='none',label=labels.get(c,c)) for c in codecs]
    handles.append(Line2D([],[],color='#222222',marker='o',linestyle='--',markerfacecolor='none',label='Pareto frontier'))
    fig.legend(handles=handles,loc='upper center' if compact else 'lower center',
-              bbox_to_anchor=(.5,.99 if compact else 1.005),ncol=len(handles),frameon=not compact,
-              fontsize=9 if compact else None,title='Range-relative error bound: '+bound_label(PARETO_ALPHA))
+              bbox_to_anchor=(.5,.99 if compact else 1.005),ncol=min(5,len(handles)) if single else len(handles),frameon=not compact,
+              fontsize=9 if compact else None,title=(cpu+' · ' if cpu else '')+'Range-relative error bound: '+bound_label(PARETO_ALPHA))
    if compact and not exclude:return
    desc='Higher throughput and higher compression ratio are better.'
    if exclude:desc+=' Hurricane uses log10-preferred fields.'
    fig.text(.5,-.035,desc,ha='center',fontsize=9)
-  fig,axs=plt.subplots(1,2,figsize=(10.5,4.3),constrained_layout=True,sharey=True)
-  for ax,phase in zip(axs,('compress','decompress')):pareto_panel(ax,all_pareto,phase,'All datasets')
-  axs[1].set_ylabel('')
-  pareto_caption(fig);save(fig,'overall_pareto_1e-3')
+  if overall is not None:
+   fig,axs=plt.subplots(1,2,figsize=(10.5,4.3),constrained_layout=True,sharey=True)
+   for ax,phase in zip(axs,('compress','decompress')):pareto_panel(ax,all_pareto,phase,'All datasets')
+   axs[1].set_ylabel('')
+   pareto_caption(fig);save(fig,'overall_pareto_1e-3')
   for phase in ('compress','decompress'):
    fig,axes=panel_row(len(datasets))
    for ax,d in zip(axes,datasets):
@@ -303,17 +351,25 @@ def main():
     compact_axis(ax,d)
    label_row(fig,('Compression' if phase=='compress' else 'Decompression')+' throughput (MiB/s)','Compression ratio')
    pareto_caption(fig,compact=True);save(fig,'datasets_pareto_'+phase+'_1e-3')
- if a.per_field:
+   if 'pareto_single' in kinds:
+    for dataset in datasets:
+     fig,ax=plt.subplots(figsize=(7.4,4.7),constrained_layout=True)
+     pareto_panel(ax,dataset_pareto[dataset],phase,title(dataset))
+     pareto_caption(fig,single=True)
+     save(fig,dataset+'_pareto_'+phase+'_1e-3')
+ if summary is not None:
   for dataset in datasets:
-   fields=[f['field'] for f in cfg['fields'] if f['dataset']==dataset]
-   for start in range(0,len(fields),6):
+   names=[f['field'] for f in fields if f['dataset']==dataset]
+   for start in range(0,len(names),6):
     for metric,name in [('rd','rd'),('ratio','ratio'),('compress_MiB_s','compression'),('decompress_MiB_s','decompression')]:
-     if metric in metrics[1:] and not throughput_alphas:continue
-     fig,axs=plt.subplots(2,3,figsize=(15,8),constrained_layout=True);page=fields[start:start+6]
+     if metric not in kinds or (metric in metrics[1:] and not throughput_alphas):continue
+     fig,axs=plt.subplots(2,3,figsize=(15,8),constrained_layout=True);page=names[start:start+6]
      for ax,field in zip(axs.flat,page):panel(ax,[r for r in summary if r['dataset']==dataset and r['field']==field],metric,field)
      for ax in list(axs.flat)[len(page):]:ax.set_visible(False)
      legend(fig,axs.flat[0])
      notes(fig,[r for r in summary if r['dataset']==dataset and r['field'] in page],(metric.split('_')[0],) if metric in metrics[1:] else (),aggregate=False)
      save(fig,dataset+'_fields_'+str(start//6+1)+'_'+name)
- print('Complete:',len(summary),'field/config summaries;',len(agg),'dataset/config summaries;',len(list(figdir.glob('*.png'))),'figure pairs')
+ return figures
+
+
 if __name__=='__main__':main()

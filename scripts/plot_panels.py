@@ -4,6 +4,23 @@ import matplotlib.pyplot as plt
 from matplotlib.ticker import LogLocator, MaxNLocator, NullLocator
 
 
+# Keep the same marker, line and color for each codec across all figures.
+CODEC_STYLES = {
+    "ZFP": ("#3C4248", "s", "-."),
+    "PFPL": ("#FB9700", "v", "--"),
+    "SPERR": ("#93999F", "o", ":"),
+    "SZ3": ("#1F77B4", "^", "--"),
+    "Falcons": ("#D62728", "D", "-"),
+    "HPEZ": ("#168268", "P", "-."),
+    "MGARD-X": ("#a8437b", "X", ":"),
+    "TTHRESH v2 RR1": ("#80602d", "h", "--"),
+    "DCTZ RR1": ("#5f5598", "p", "-"),
+}
+COLORS = {name: style[0] for name, style in CODEC_STYLES.items()}
+MARKERS = {name: style[1] for name, style in CODEC_STYLES.items()}
+LINESTYLES = {name: style[2] for name, style in CODEC_STYLES.items()}
+
+
 def panel_row(count, *, sharey=False):
     width = 2.4 * count + 0.6
     fig, axes = plt.subplots(1, count, figsize=(width, 3.05), squeeze=False, sharey=sharey)
