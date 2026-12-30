@@ -92,13 +92,13 @@ def execute(args, files):
         if target.exists():
             continue
         if args.action == "timing":
-            raw = invoke([executable, str(f), "100", "500", "500", "5", "1", "0.1"])
+            raw = invoke([executable, str(f), "100", "500", "500", "5", "1", str(BOUND)])
             rows = [json.loads(line[12:]) for line in raw.splitlines()
                     if line.startswith("LFCB_RESULT ")]
             verify(rows, args.cpu)
         else:
             check(len(list((args.out/"timing").glob("*.json"))) == 20, "Timing is incomplete")
-            out = invoke([executable, str(f)]).strip()
+            out = invoke([executable, str(f), str(BOUND)]).strip()
             vals = [float(x) for x in out.split(",")]
             check(len(vals) == len(POINTS) and all(map(math.isfinite, vals)), "Quality record")
             rows = dict(zip(POINTS, vals))
@@ -163,6 +163,7 @@ def audit(folder, files, hashes, cpu):
 
 
 def main():
+    global BOUND
     parser = argparse.ArgumentParser()
     parser.add_argument("action", choices=["timing","quality","audit"])
     parser.add_argument("--root", type=Path, default=Path("."))
@@ -170,7 +171,9 @@ def main():
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--cpu", type=int, default=2)
     parser.add_argument("--binary", type=Path)
+    parser.add_argument("--alpha", type=float, default=0.1, choices=(0.1, 0.01, 0.001))
     args = parser.parse_args()
+    BOUND = args.alpha
     files, hashes = inputs(args.root, args.data)
     if args.action == "audit":
         audit(args.out, files, hashes, args.cpu)

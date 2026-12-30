@@ -10,7 +10,9 @@
 int main(int argc, char **argv) {
     using namespace intervalgrid;
     try {
-        require(argc == 2);
+        require(argc == 2 || argc == 3);
+        double alpha = argc == 3 ? std::stod(argv[2]) : .1;
+        require(alpha == .1 || alpha == .01 || alpha == .001);
         constexpr Grid g{100, 500, 500};
         size_t n = g.count();
         std::ifstream in(argv[1], std::ios::binary | std::ios::ate);
@@ -19,7 +21,7 @@ int main(int argc, char **argv) {
         std::vector<float> x(n);
         require(bool(in.read(reinterpret_cast<char *>(x.data()), n * sizeof(float))));
         auto mm = std::minmax_element(x.begin(), x.end());
-        double tolerance = .1 * (double(*mm.second) - *mm.first);
+        double tolerance = alpha * (double(*mm.second) - *mm.first);
         auto stream = encode(x.data(), g, tolerance);
         auto y = decode(stream, g);
         auto opts = lfq_default_options();

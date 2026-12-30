@@ -108,7 +108,7 @@ void refine(BitIO<dec> &io, Grid g, const float *a, float *dst, double low, doub
             double alpha) {
     int dims[] = {g.z, g.y, g.x};
     int strides[] = {g.x * g.y, g.x, 1};
-    std::vector<Context> model(16384);
+    std::vector<Context> model(36 * 500 * 3);
     std::vector<float> exact;
     if constexpr (!dec) {
         exact.resize(g.count());
@@ -142,20 +142,20 @@ void refine(BitIO<dec> &io, Grid g, const float *a, float *dst, double low, doub
         int step = 1 << level;
         int skip[] = {2 * step, 2 * step, 2 * step};
         for (int pass = 0; pass < 3; pass++) {
-            int ax = pass;
+            int ax = 2 - pass;
             if (step >= dims[ax]) {
                 skip[ax] = step;
                 continue;
             }
             int off[] = {0, 0, 0};
             off[ax] = step;
-            double frac = (level >= 3   ? .12
-                           : level == 2 ? .25
-                           : level == 1 ? .46
-                           : pass == 0  ? .70
-                           : pass == 1  ? .88
-                                        : 1.);
-            double tol = .99996 * alpha * scale * frac;
+            double frac = level >= 3   ? .48
+                          : level == 2 ? .72
+                          : level == 1 ? .82
+                          : pass == 0  ? .91
+                          : pass == 1  ? .96
+                                       : 1.;
+            double tol = (alpha == .001 ? .9996 : .99996) * alpha * scale * frac;
             int prev = 0;
             for (int z = off[0]; z < g.z; z += skip[0])
                 for (int y = off[1]; y < g.y; y += skip[1])
@@ -167,7 +167,14 @@ void refine(BitIO<dec> &io, Grid g, const float *a, float *dst, double low, doub
                         int sd = int(std::min(6.0, std::abs(l - r) / tol));
                         int ctx =
                             1 + ((std::min(level, 6) * 3 + pass) * 7 + sd) * 3 + std::min(prev, 2);
-                        prev = point(i, p, tol, ctx);
+                        // Both neighbors precede this point in the current pass.
+                        // Large deviations from the prediction indicate a rough region.
+                        int rough = 0;
+                        if (x >= skip[2])
+                            rough += std::abs(double(dst[i - skip[2]]) - p) > 1.3 * tol;
+                        if (y >= skip[1])
+                            rough += std::abs(double(dst[i - g.x * skip[1]]) - p) > 1.3 * tol;
+                        prev = point(i, p, tol, 3 * ctx + rough);
                     }
             skip[ax] = step;
         }
@@ -194,10 +201,10 @@ inline Bytes encode(const float *a, Grid g, double tolerance) {
     else if (tolerance >= scale * .001)
         mode = 4;
     const double alpha = mode == 2 ? .1 : mode == 3 ? .01 : .001;
-    if (mode > 1 && (alpha * scale < .004 * magnitude || alpha * scale < 1.e-38))
+    if (mode > 1 && (alpha * scale < .0006 * magnitude || alpha * scale < 1.e-38))
         mode = 0;
     BitIO<false> io;
-    io.number(0x31474959);
+    io.number(0x32474959);
     io.number(g.z);
     io.number(g.y);
     io.number(g.x);
@@ -214,7 +221,7 @@ inline Bytes encode(const float *a, Grid g, double tolerance) {
 }
 inline std::vector<float> decode(const Bytes &data, Grid expected) {
     BitIO<true> io(&data);
-    require(io.number(0) == 0x31474959);
+    require(io.number(0) == 0x32474959);
     Grid g = {int(io.number(0)), int(io.number(0)), int(io.number(0))};
     require(g.z == expected.z && g.y == expected.y && g.x == expected.x);
     float low = io.real(0), high = io.real(0);
