@@ -1,0 +1,25 @@
+{
+  "author": "Yihao WANG",
+  "source_commit": "26175e0060a38475c5e6c71720e0b3bb8797ca6b",
+  "upstream": "a93ad30bd8b2ad75ee0406cdebc96db18458dfbe",
+  "field_hashes": "points.csv",
+  "dataset": "SDRBench Hurricane Isabel, step 48",
+  "alpha": 0.01,
+  "dtype": "float32",
+  "layout": [
+    100,
+    500,
+    500
+  ],
+  "cohort": "Contributor reproduction for review, concurrent jobs on distinct logical processors",
+  "logical_cpu": 4,
+  "machine": "AMD Ryzen 7 H 260, Windows x64",
+  "compiler": "MSVC 19.44.35207",
+  "fftw": "3.3.11",
+  "files_sha256": {
+    "raw.csv": "80a28a82bb2b6d9e8b6411a5a4277f87d4029b3968d7db17ffa5ee5683f10ad6",
+    "summary_by_field.csv": "c9110a0bd218ea64f3c25f6cd227788bc04bcd196324573ae5dc7e18c7645d05",
+    "points.csv": "8a3c54b84bf670f683a87b4d94aab16023842f92f6c705bde556303e6d91112a",
+    "audit.json": "a79476f2672284d772729cfb2452695446eeb84eb744cf46acd9cbedf6d53bf8"
+  }
+}

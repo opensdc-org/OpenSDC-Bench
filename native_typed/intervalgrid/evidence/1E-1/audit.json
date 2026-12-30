@@ -1,0 +1,21 @@
+{
+  "dataset": "Hurricane",
+  "codec": "IntervalGrid",
+  "alpha": 0.1,
+  "cpu": 2,
+  "fields": 20,
+  "rows": 120,
+  "measured_repetitions": 5,
+  "total_original_bytes": 2000000000,
+  "total_compressed_bytes": 2572955,
+  "ratio": 777.3163541531042,
+  "compression_threads": 1,
+  "input_hashes_rechecked": true,
+  "strict_bound_violations": 0,
+  "psnr_db": 35.23626263673816,
+  "ssim": 0.934854497655289,
+  "pcc": 0.979515232654081,
+  "spectral_l1": 0.15593591342254326,
+  "field_acf_delta": 0.005710402263221748,
+  "max_error_over_range": 0.09999601992166991
+}
