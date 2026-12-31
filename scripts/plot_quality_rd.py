@@ -238,7 +238,7 @@ def render_figures(points, output, *, codecs=CODECS, metrics=METRICS, labels=Non
             ax.yaxis.set_major_locator(MaxNLocator(nbins=5))
             formatter=ScalarFormatter(useOffset=False);ax.yaxis.set_major_formatter(formatter)
         ax.set_xlim(left=0, right=rate_limit)
-        ax.set_xlabel("Bit rate (bits/value) · focused range" if rate_limit is not None else "Bit rate (bits/value)")
+        ax.set_xlabel("Bit rate (bits/value)")
         ax.set_ylabel(spec["label"])
         ax.set_title(dataset)
         ax.grid(alpha=.25,linewidth=.7);ax.set_axisbelow(True)
@@ -260,10 +260,9 @@ def render_figures(points, output, *, codecs=CODECS, metrics=METRICS, labels=Non
                 compact_axis(ax,dataset)
                 if name in SIMILARITY_METRICS:
                     include_unit_score_tick(ax)
-            xlabel = "Bit rate (bits/value) · focused range" if rate_limits else "Bit rate (bits/value)"
-            label_row(fig,xlabel,spec["label"])
+            label_row(fig,"Bit rate (bits/value)",spec["label"])
             fig.legend(handles=legend,loc="upper center",ncol=len(codecs),frameon=False,
-                       fontsize=9,bbox_to_anchor=(.5,.99),columnspacing=1.35)
+                       fontsize=11,bbox_to_anchor=(.5,.99),columnspacing=1.35,markerscale=1.1)
             save(fig,"datasets_"+name+suffix,paths)
             for dataset in datasets:
                 if suffix and dataset not in limits:
@@ -276,10 +275,11 @@ def render_figures(points, output, *, codecs=CODECS, metrics=METRICS, labels=Non
                     if name=="ssim_rd" and rate_limit is None:
                         ssim_inset(ax, dataset)
                 if name in SIMILARITY_METRICS or len(codecs) > 5:
-                    fig.legend(handles=legend,loc="upper center",ncol=min(5,len(codecs)),frameon=False,fontsize=8)
-                    fig.tight_layout(rect=(0,0,1,.88 if len(codecs) > 5 else .93))
+                    fig.legend(handles=legend,loc="upper center",ncol=min(5,len(codecs)),frameon=False,
+                               fontsize=10,columnspacing=1.1,handletextpad=.5)
+                    fig.tight_layout(rect=(0,0,1,.86 if len(codecs) > 5 else .92))
                 else:
-                    ax.legend(handles=legend,loc="best",fontsize=8,frameon=True)
+                    ax.legend(handles=legend,loc="best",fontsize=10,frameon=True)
                     fig.tight_layout()
                 save(fig,dataset+"_"+name+suffix,paths)
     return sorted(figures), sorted(full_figures), zoom_limits

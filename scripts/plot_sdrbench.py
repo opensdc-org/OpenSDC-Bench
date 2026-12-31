@@ -166,7 +166,7 @@ def rd_psnr_limits(dataset,values):
 def render_figures(agg,figdir,*,datasets,codecs,alphas,labels=LABELS,
                    kinds=('rd','ratio','compress_MiB_s','decompress_MiB_s','throughput','pareto'),
                    overall=None,repetitions=1,hurricane_log_preferred=False,exclude=(),
-                   summary=None,fields=(),cpu=None,unavailable=(),rd_limits=None):
+                   summary=None,fields=(),cpu=None,unavailable=(),rd_limits=None,export_pareto=True):
  """Draw the notebook figures from existing aggregates without rerunning codecs.
 
  The CLI also supplies field and overall summaries. A report can select just the
@@ -182,7 +182,7 @@ def render_figures(agg,figdir,*,datasets,codecs,alphas,labels=LABELS,
   fig.savefig(figdir/(name+'.pdf'),bbox_inches='tight')
   if close:plt.close(fig)
   figures.append(name)
- def save_rd(fig,name,axes,names,*,compact=False):
+ def save_rd(fig,name,axes,names):
   if rd_limits:
    # Preserve the complete curves before applying a common reference frame.
    save(fig,name+'_full',close=False)
@@ -190,9 +190,6 @@ def render_figures(agg,figdir,*,datasets,codecs,alphas,labels=LABELS,
     visible=[r['psnr_db'] for r in by_dataset[dataset] if r['alpha']>=RD_MIN_ALPHA
              and r['psnr_db'] is not None and r['bits_per_value']<=rd_limits[dataset]]
     ax.set(xlim=(0,rd_limits[dataset]),ylim=rd_psnr_limits(dataset,visible))
-   xlabel='Bit rate (bits/value) · focused range'
-   if compact:fig.supxlabel(xlabel,y=.035,fontsize=9.5)
-   else:axes[0].set_xlabel(xlabel)
   save(fig,name)
  def rd_lines(ax,rows,ms=5,lw=1.9):
   for codec in codecs:
@@ -248,14 +245,15 @@ def render_figures(agg,figdir,*,datasets,codecs,alphas,labels=LABELS,
    else:ax.set_ylabel('Throughput (MiB/s)')
    if metric=='ratio':ax.yaxis.set_minor_locator(NullLocator())
   ax.set_title(title);ax.set_axisbelow(True);ax.grid(axis='both' if metric=='rd' else 'y',alpha=.23)
- def legend(fig,ax,title=None,compact=False,columns=None):
+ def legend(fig,ax,title=None,compact=False,columns=None,fontsize=12):
   handles,labels=ax.get_legend_handles_labels()
   if compact:
    fig.legend(handles,labels,loc='upper center',bbox_to_anchor=(.5,.99),ncol=len(handles),
-              frameon=False,fontsize=9,columnspacing=1.35)
+              frameon=False,fontsize=11,columnspacing=1.35,markerscale=1.25)
    return
   fig.legend(handles,labels,loc='lower center',bbox_to_anchor=(.5,1.005),ncol=columns or len(handles),
-             frameon=True,title=title,columnspacing=1.5)
+             frameon=True,title=title,fontsize=fontsize,columnspacing=1.15,handlelength=1.8,
+             handletextpad=.6,markerscale=1.15)
  def notes(fig,rows,metrics=(),*,aggregate=True):
   msg=[]
   if metrics:
@@ -278,7 +276,7 @@ def render_figures(agg,figdir,*,datasets,codecs,alphas,labels=LABELS,
     compact_axis(ax,dataset)
    label_row(fig,'Bit rate (bits/value)','PSNR (dB)')
    legend(fig,axes[0],compact=True);notes(fig,agg)
-   save_rd(fig,'datasets_'+name,axes,datasets,compact=True)
+   save_rd(fig,'datasets_'+name,axes,datasets)
    continue
   cols=min(3,len(datasets));nr=math.ceil(len(datasets)/cols)
   fig,axs=plt.subplots(nr,cols,figsize=(5.2*cols,3.8*nr),squeeze=False,constrained_layout=True)
@@ -293,7 +291,7 @@ def render_figures(agg,figdir,*,datasets,codecs,alphas,labels=LABELS,
    for j,phase in enumerate(('compress','decompress')):
     ax=axs[j,i];panel(ax,by_dataset[dataset],phase+'_MiB_s',title(dataset) if j==0 else '')
     ax.set_ylabel(('Compression' if j==0 else 'Decompression')+' (MiB/s)' if i==0 else '')
-  legend(fig,axs[0,0],title=cpu);notes(fig,agg,('compress','decompress'));save(fig,'datasets_throughput')
+  legend(fig,axs[0,0],title=cpu,fontsize=14);notes(fig,agg,('compress','decompress'));save(fig,'datasets_throughput')
  for dataset,rr in by_dataset.items():
   for metric,name in [('rd','rd'),('ratio','ratio')]:
    if metric not in kinds:continue
@@ -316,7 +314,8 @@ def render_figures(agg,figdir,*,datasets,codecs,alphas,labels=LABELS,
   dataset_pareto={d:pareto_rows(d,rr) for d,rr in by_dataset.items()}
   if overall is not None:
    all_pareto=pareto_rows('All datasets',overall)
-   write_csv(figdir.parent/'pareto_1e-3.csv',all_pareto+[r for rr in dataset_pareto.values() for r in rr])
+   if export_pareto:
+    write_csv(figdir.parent/'pareto_1e-3.csv',all_pareto+[r for rr in dataset_pareto.values() for r in rr])
   def pareto_panel(ax,rr,phase,heading,compact=False):
    key=phase+'_MiB_s';flag=phase+'_pareto'
    frontier=sorted({(r[key],r['ratio']) for r in rr if r[flag]})
@@ -334,7 +333,9 @@ def render_figures(agg,figdir,*,datasets,codecs,alphas,labels=LABELS,
    handles.append(Line2D([],[],color='#222222',marker='o',linestyle='--',markerfacecolor='none',label='Pareto frontier'))
    fig.legend(handles=handles,loc='upper center' if compact else 'lower center',
               bbox_to_anchor=(.5,.99 if compact else 1.005),ncol=min(5,len(handles)) if single else len(handles),frameon=not compact,
-              fontsize=9 if compact else None,title=(cpu+' · ' if cpu else '')+'Range-relative error bound: '+bound_label(PARETO_ALPHA))
+              fontsize=11 if compact else 12,markerscale=1.2,columnspacing=1.15,handlelength=1.6,
+              handletextpad=.5,borderaxespad=.15 if compact else .5,labelspacing=.35,
+              title=(cpu+' · ' if cpu else '')+'Range-relative error bound: '+bound_label(PARETO_ALPHA))
    if compact and not exclude:return
    desc='Higher throughput and higher compression ratio are better.'
    if exclude:desc+=' Hurricane uses log10-preferred fields.'
