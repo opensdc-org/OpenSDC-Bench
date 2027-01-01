@@ -83,7 +83,7 @@ field hashes, track/data model, error mode and bound, processor, thread count,
 preprocessing and metric options. Rank on one selected metric with an explicit
 `higher` or `lower` direction. `RankingMetric`, `register_ranking_metric` and
 `rank_entries` expose this for custom workflows; installed score definitions
-use `lfcbenchmark.ranking_metrics`. Missing or unverified values are unranked,
+use `lfcbenchmark.ranking_metrics`. Audited native measurements retain their rank and a `violation` flag when the nominal bound is exceeded. Missing or unverified values are unranked,
 and `rank_entries` rejects records with mixed cohort IDs. Use
 `lfcbench list-ranking-metrics` to inspect the registered score directions.
 

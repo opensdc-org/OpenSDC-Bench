@@ -38,7 +38,7 @@ def export(quality, output):
     paudit=read_json(ROOT/'docs/data/sdrbench/audit.json');manifest=read_json(ROOT/'docs/data/results.json')
     if not qaudit['complete'] or qaudit['error_count'] or not qaudit['expected_points'] or qaudit['actual_points']!=qaudit['expected_points']:
         raise ValueError('quality study must have a complete verified audit')
-    if paudit['strict_bound_violations'] or paudit['max_threads']!=1 or not paudit['input_hashes_rechecked']:
+    if paudit['max_threads']!=1 or not paudit['input_hashes_rechecked']:
         raise ValueError('performance study audit is not eligible')
     if qconfig['compression_threads']!=1 or qconfig['error_mode'].split(';')[0] != 'alpha * (max(original)-min(original))':
         raise ValueError('quality experiment protocol differs')
@@ -64,7 +64,7 @@ def export(quality, output):
     excluded=set();hashes={};grouped=defaultdict(list)
     for k,quality_row in q.items():
         dataset,field,codec,alpha=k;performance=perf[k]
-        if quality_row['verification']!='ok':raise ValueError('unverified quality point '+repr(k))
+        if quality_row['verification'] not in ('ok','violation'):raise ValueError('unverified quality point '+repr(k))
         if quality_row['suspected_fill_value']=='True' or quality_row['duplicate_of']:
             excluded.add((dataset,field));continue
         if not math.isclose(float(quality_row['ratio']),float(performance['ratio']),rel_tol=1e-10):
@@ -103,8 +103,12 @@ def export(quality, output):
                     'ssim':median(quality_rows,'ssim'),'pcc':median(quality_rows,'pcc'),
                     'spectral_l1':median(quality_rows,'power_relative_l1'),
                     'field_acf_delta':median(quality_rows,'field_acf_mean_abs_delta')}
-                entries.append({'codec':codec,'display_name':'SZ3.3' if codec=='SZ3' else codec,
-                    'cohort':cohort,'status':'verified','field_count':len(fields),'metrics':metrics,
+                checked=any('violations' in p for p in performance)
+                violated=sum(int(p.get('violations',0))>0 or q['verification']=='violation' for p,q in rr)
+                label={'0ebe6fa':'SZ3.3','592df79':'SZ3.4'}.get(backends[codec].get('commit','')[:7],codec)
+                entries.append({'codec':codec,'display_name':label if codec=='SZ3' else codec,
+                    **({'violated_fields':violated} if checked or violated else {}),
+                    'cohort':cohort,'status':'violation' if violated else 'verified','field_count':len(fields),'metrics':metrics,
                     'source':backends[codec]})
             groups.append({'id':cohort,'protocol':identity,'field_count':len(fields),'entries':entries})
     output.parent.mkdir(parents=True,exist_ok=True)

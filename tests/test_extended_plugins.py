@@ -57,7 +57,7 @@ def test_domain_metric_context_and_existing_array_api():
 def test_ranking_same_cohort_ties_missing_and_custom_metric():
     metric=RankingMetric('custom.error','Custom error','lower','%');register_ranking_metric(metric)
     try:
-        rows=[{'cohort':'x','codec':'a','status':'verified','metrics':{'custom.error':2}},
+        rows=[{'cohort':'x','codec':'a','status':'violation','metrics':{'custom.error':2}},
               {'cohort':'x','codec':'b','status':'verified','metrics':{'custom.error':1}},
               {'cohort':'x','codec':'c','status':'verified','metrics':{'custom.error':1}},
               {'cohort':'x','codec':'d','status':'pending','metrics':{'custom.error':0}}]

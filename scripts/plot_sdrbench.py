@@ -12,7 +12,7 @@ from plot_panels import COLORS, MARKERS, LINESTYLES, compact_axis, label_row, pa
 ORDER=['ZFP','PFPL','SPERR','SZ3','Falcons']
 DATASET_ORDER=['NYX','Hurricane','Miranda','SCALE','CESM','JHTDB']
 DATASET_LABELS={'Hurricane':'Hurricane Isabel','SCALE':'SCALE-LETKF','CESM':'CESM-ATM'}
-LABELS={'SZ3':'SZ3.3'}
+LABELS={'SZ3':'SZ3.4'}
 THROUGHPUT_OMIT={1e-1,1e-6}
 RD_MIN_ALPHA=1e-5
 PARETO_ALPHA=1e-3
@@ -77,6 +77,8 @@ def main():
    'compress_time_std_seconds':statistics.stdev(r['compress_seconds'] for r in rows) if len(rows)>1 else None,
    'decompress_time_std_seconds':statistics.stdev(r['decompress_seconds'] for r in rows) if len(rows)>1 else None,
    'nrmse':nr,'psnr_db':-20*math.log10(nr) if nr else None,'max_abs_error':max(r['max_abs_error'] for r in rows),
+   'violations':sum(r['violations'] for r in rows),'violated_runs':sum(r['violations']>0 for r in rows),
+   'max_error_ratio':max(r['max_error_ratio'] for r in rows),
    'absolute_bound':rows[0]['absolute_bound'],'effective_bound':rows[0]['effective_bound'],'reused':all(r.get('reused',False) for r in rows)})
  variability=[]
  for item in summary:
@@ -116,7 +118,7 @@ def main():
     rr=[r for r in selected if r['dataset']==dataset and r['codec']==codec and r['alpha']==alpha]
     raw=sum(r['original_bytes'] for r in rr);comp=sum(r['mean_compressed_bytes'] for r in rr);n=sum(r['elements'] for r in rr)
     nr=math.sqrt(sum(r['elements']*r['nrmse']**2 for r in rr)/n)
-    entry={'dataset':dataset,'dtype':rr[0]['dtype'],'codec':codec,'alpha':alpha,'fields':len(rr),'ratio':raw/comp,'bits_per_value':8*comp/n,
+    entry={'dataset':dataset,'dtype':rr[0]['dtype'],'codec':codec,'alpha':alpha,'fields':len(rr),'violated_fields':sum(r['violations']>0 for r in rr),'ratio':raw/comp,'bits_per_value':8*comp/n,
      'compress_MiB_s':raw/1048576/sum(r['mean_compress_seconds'] for r in rr),'decompress_MiB_s':raw/1048576/sum(r['mean_decompress_seconds'] for r in rr),
      'psnr_db':-20*math.log10(nr) if nr else None,'rms_field_nrmse':nr}
     for phase in ['compress','decompress']:
@@ -132,7 +134,7 @@ def main():
   for codec in codecs:
    rr=[r for r in selected if r['codec']==codec and r['alpha']==alpha]
    raw=sum(r['original_bytes'] for r in rr)
-   point={'codec':codec,'alpha':alpha,'fields':len(rr),'original_bytes':raw,
+   point={'codec':codec,'alpha':alpha,'fields':len(rr),'violated_fields':sum(r['violations']>0 for r in rr),'original_bytes':raw,
           'ratio':raw/sum(r['mean_compressed_bytes'] for r in rr)}
    for phase in ('compress','decompress'):
     point[phase+'_MiB_s']=raw/1048576/sum(r['mean_'+phase+'_seconds'] for r in rr)

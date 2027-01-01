@@ -1,0 +1,1906 @@
+[
+  {
+    "path": "SCALE/PRES-98x1200x1200.f32",
+    "bytes": 564480000,
+    "elements": 141120000,
+    "dtype": "float32",
+    "min": 2285.463134765625,
+    "max": 101820.21875,
+    "nonfinite": 0,
+    "dataset": "SCALE",
+    "shape": [
+      98,
+      1200,
+      1200
+    ],
+    "field": "PRES-98x1200x1200"
+  },
+  {
+    "path": "SCALE/QC-98x1200x1200.f32",
+    "bytes": 564480000,
+    "elements": 141120000,
+    "dtype": "float32",
+    "min": 0.0,
+    "max": 0.0030115311965346336,
+    "nonfinite": 0,
+    "dataset": "SCALE",
+    "shape": [
+      98,
+      1200,
+      1200
+    ],
+    "field": "QC-98x1200x1200"
+  },
+  {
+    "path": "SCALE/QG-98x1200x1200.f32",
+    "bytes": 564480000,
+    "elements": 141120000,
+    "dtype": "float32",
+    "min": 0.0,
+    "max": 0.014881308190524578,
+    "nonfinite": 0,
+    "dataset": "SCALE",
+    "shape": [
+      98,
+      1200,
+      1200
+    ],
+    "field": "QG-98x1200x1200"
+  },
+  {
+    "path": "SCALE/QI-98x1200x1200.f32",
+    "bytes": 564480000,
+    "elements": 141120000,
+    "dtype": "float32",
+    "min": 0.0,
+    "max": 0.0016005001962184906,
+    "nonfinite": 0,
+    "dataset": "SCALE",
+    "shape": [
+      98,
+      1200,
+      1200
+    ],
+    "field": "QI-98x1200x1200"
+  },
+  {
+    "path": "SCALE/QR-98x1200x1200.f32",
+    "bytes": 564480000,
+    "elements": 141120000,
+    "dtype": "float32",
+    "min": 0.0,
+    "max": 0.006372066680341959,
+    "nonfinite": 0,
+    "dataset": "SCALE",
+    "shape": [
+      98,
+      1200,
+      1200
+    ],
+    "field": "QR-98x1200x1200"
+  },
+  {
+    "path": "SCALE/QS-98x1200x1200.f32",
+    "bytes": 564480000,
+    "elements": 141120000,
+    "dtype": "float32",
+    "min": 0.0,
+    "max": 0.0007569691515527666,
+    "nonfinite": 0,
+    "dataset": "SCALE",
+    "shape": [
+      98,
+      1200,
+      1200
+    ],
+    "field": "QS-98x1200x1200"
+  },
+  {
+    "path": "SCALE/QV-98x1200x1200.f32",
+    "bytes": 564480000,
+    "elements": 141120000,
+    "dtype": "float32",
+    "min": 0.0,
+    "max": 0.019523363560438156,
+    "nonfinite": 0,
+    "dataset": "SCALE",
+    "shape": [
+      98,
+      1200,
+      1200
+    ],
+    "field": "QV-98x1200x1200"
+  },
+  {
+    "path": "SCALE/RH-98x1200x1200.f32",
+    "bytes": 564480000,
+    "elements": 141120000,
+    "dtype": "float32",
+    "min": 0.0,
+    "max": 204.47293090820312,
+    "nonfinite": 0,
+    "dataset": "SCALE",
+    "shape": [
+      98,
+      1200,
+      1200
+    ],
+    "field": "RH-98x1200x1200"
+  },
+  {
+    "path": "SCALE/T-98x1200x1200.f32",
+    "bytes": 564480000,
+    "elements": 141120000,
+    "dtype": "float32",
+    "min": 181.91529846191406,
+    "max": 314.630126953125,
+    "nonfinite": 0,
+    "dataset": "SCALE",
+    "shape": [
+      98,
+      1200,
+      1200
+    ],
+    "field": "T-98x1200x1200"
+  },
+  {
+    "path": "SCALE/U-98x1200x1200.f32",
+    "bytes": 564480000,
+    "elements": 141120000,
+    "dtype": "float32",
+    "min": -71.75431823730469,
+    "max": 46.676639556884766,
+    "nonfinite": 0,
+    "dataset": "SCALE",
+    "shape": [
+      98,
+      1200,
+      1200
+    ],
+    "field": "U-98x1200x1200"
+  },
+  {
+    "path": "SCALE/V-98x1200x1200.f32",
+    "bytes": 564480000,
+    "elements": 141120000,
+    "dtype": "float32",
+    "min": -40.15494918823242,
+    "max": 59.42112731933594,
+    "nonfinite": 0,
+    "dataset": "SCALE",
+    "shape": [
+      98,
+      1200,
+      1200
+    ],
+    "field": "V-98x1200x1200"
+  },
+  {
+    "path": "SCALE/W-98x1200x1200.f32",
+    "bytes": 564480000,
+    "elements": 141120000,
+    "dtype": "float32",
+    "min": -37.12139892578125,
+    "max": 26.77117919921875,
+    "nonfinite": 0,
+    "dataset": "SCALE",
+    "shape": [
+      98,
+      1200,
+      1200
+    ],
+    "field": "W-98x1200x1200"
+  },
+  {
+    "path": "JHTDB/0500_pressure.f32",
+    "bytes": 536870912,
+    "elements": 134217728,
+    "dtype": "float32",
+    "min": -3.47929048538208,
+    "max": 1.388427734375,
+    "nonfinite": 0,
+    "dataset": "JHTDB",
+    "shape": [
+      512,
+      512,
+      512
+    ],
+    "field": "0500_pressure"
+  },
+  {
+    "path": "JHTDB/1000_pressure.f32",
+    "bytes": 536870912,
+    "elements": 134217728,
+    "dtype": "float32",
+    "min": -3.480534076690674,
+    "max": 1.4379174709320068,
+    "nonfinite": 0,
+    "dataset": "JHTDB",
+    "shape": [
+      512,
+      512,
+      512
+    ],
+    "field": "1000_pressure"
+  },
+  {
+    "path": "JHTDB/1500_pressure.f32",
+    "bytes": 536870912,
+    "elements": 134217728,
+    "dtype": "float32",
+    "min": -3.8717763423919678,
+    "max": 1.9068963527679443,
+    "nonfinite": 0,
+    "dataset": "JHTDB",
+    "shape": [
+      512,
+      512,
+      512
+    ],
+    "field": "1500_pressure"
+  },
+  {
+    "path": "JHTDB/2000_pressure.f32",
+    "bytes": 536870912,
+    "elements": 134217728,
+    "dtype": "float32",
+    "min": -5.027759075164795,
+    "max": 1.6752313375473022,
+    "nonfinite": 0,
+    "dataset": "JHTDB",
+    "shape": [
+      512,
+      512,
+      512
+    ],
+    "field": "2000_pressure"
+  },
+  {
+    "path": "JHTDB/2500_pressure.f32",
+    "bytes": 536870912,
+    "elements": 134217728,
+    "dtype": "float32",
+    "min": -4.517171859741211,
+    "max": 1.2086329460144043,
+    "nonfinite": 0,
+    "dataset": "JHTDB",
+    "shape": [
+      512,
+      512,
+      512
+    ],
+    "field": "2500_pressure"
+  },
+  {
+    "path": "JHTDB/3000_pressure.f32",
+    "bytes": 536870912,
+    "elements": 134217728,
+    "dtype": "float32",
+    "min": -6.549228668212891,
+    "max": 1.4522745609283447,
+    "nonfinite": 0,
+    "dataset": "JHTDB",
+    "shape": [
+      512,
+      512,
+      512
+    ],
+    "field": "3000_pressure"
+  },
+  {
+    "path": "JHTDB/3500_pressure.f32",
+    "bytes": 536870912,
+    "elements": 134217728,
+    "dtype": "float32",
+    "min": -8.94297981262207,
+    "max": 2.0716943740844727,
+    "nonfinite": 0,
+    "dataset": "JHTDB",
+    "shape": [
+      512,
+      512,
+      512
+    ],
+    "field": "3500_pressure"
+  },
+  {
+    "path": "JHTDB/4000_pressure.f32",
+    "bytes": 536870912,
+    "elements": 134217728,
+    "dtype": "float32",
+    "min": -7.354043006896973,
+    "max": 2.0103602409362793,
+    "nonfinite": 0,
+    "dataset": "JHTDB",
+    "shape": [
+      512,
+      512,
+      512
+    ],
+    "field": "4000_pressure"
+  },
+  {
+    "path": "JHTDB/4500_pressure.f32",
+    "bytes": 536870912,
+    "elements": 134217728,
+    "dtype": "float32",
+    "min": -8.213529586791992,
+    "max": 1.6445846557617188,
+    "nonfinite": 0,
+    "dataset": "JHTDB",
+    "shape": [
+      512,
+      512,
+      512
+    ],
+    "field": "4500_pressure"
+  },
+  {
+    "path": "JHTDB/5000_pressure.f32",
+    "bytes": 536870912,
+    "elements": 134217728,
+    "dtype": "float32",
+    "min": -6.682383060455322,
+    "max": 1.5715559720993042,
+    "nonfinite": 0,
+    "dataset": "JHTDB",
+    "shape": [
+      512,
+      512,
+      512
+    ],
+    "field": "5000_pressure"
+  },
+  {
+    "path": "NYX/baryon_density.f32",
+    "bytes": 536870912,
+    "elements": 134217728,
+    "dtype": "float32",
+    "min": 0.057996965944767,
+    "max": 115862.2890625,
+    "nonfinite": 0,
+    "dataset": "NYX",
+    "shape": [
+      512,
+      512,
+      512
+    ],
+    "field": "baryon_density"
+  },
+  {
+    "path": "NYX/dark_matter_density.f32",
+    "bytes": 536870912,
+    "elements": 134217728,
+    "dtype": "float32",
+    "min": 0.0,
+    "max": 13778.9345703125,
+    "nonfinite": 0,
+    "dataset": "NYX",
+    "shape": [
+      512,
+      512,
+      512
+    ],
+    "field": "dark_matter_density"
+  },
+  {
+    "path": "NYX/temperature.f32",
+    "bytes": 536870912,
+    "elements": 134217728,
+    "dtype": "float32",
+    "min": 2280.975830078125,
+    "max": 4782583.5,
+    "nonfinite": 0,
+    "dataset": "NYX",
+    "shape": [
+      512,
+      512,
+      512
+    ],
+    "field": "temperature"
+  },
+  {
+    "path": "NYX/velocity_x.f32",
+    "bytes": 536870912,
+    "elements": 134217728,
+    "dtype": "float32",
+    "min": -50416856.0,
+    "max": 31866786.0,
+    "nonfinite": 0,
+    "dataset": "NYX",
+    "shape": [
+      512,
+      512,
+      512
+    ],
+    "field": "velocity_x"
+  },
+  {
+    "path": "NYX/velocity_y.f32",
+    "bytes": 536870912,
+    "elements": 134217728,
+    "dtype": "float32",
+    "min": -43932888.0,
+    "max": 56505648.0,
+    "nonfinite": 0,
+    "dataset": "NYX",
+    "shape": [
+      512,
+      512,
+      512
+    ],
+    "field": "velocity_y"
+  },
+  {
+    "path": "NYX/velocity_z.f32",
+    "bytes": 536870912,
+    "elements": 134217728,
+    "dtype": "float32",
+    "min": -38937960.0,
+    "max": 33386284.0,
+    "nonfinite": 0,
+    "dataset": "NYX",
+    "shape": [
+      512,
+      512,
+      512
+    ],
+    "field": "velocity_z"
+  },
+  {
+    "path": "Miranda/density.d64",
+    "bytes": 301989888,
+    "elements": 37748736,
+    "dtype": "float64",
+    "min": 0.9999877561594243,
+    "max": 3.000045516484023,
+    "nonfinite": 0,
+    "dataset": "Miranda",
+    "shape": [
+      256,
+      384,
+      384
+    ],
+    "field": "density"
+  },
+  {
+    "path": "Miranda/diffusivity.d64",
+    "bytes": 301989888,
+    "elements": 37748736,
+    "dtype": "float64",
+    "min": -1.6669980109024525,
+    "max": 0.9481561736302141,
+    "nonfinite": 0,
+    "dataset": "Miranda",
+    "shape": [
+      256,
+      384,
+      384
+    ],
+    "field": "diffusivity"
+  },
+  {
+    "path": "Miranda/pressure.d64",
+    "bytes": 301989888,
+    "elements": 37748736,
+    "dtype": "float64",
+    "min": -2.231449258785176,
+    "max": 2.18283073995831,
+    "nonfinite": 0,
+    "dataset": "Miranda",
+    "shape": [
+      256,
+      384,
+      384
+    ],
+    "field": "pressure"
+  },
+  {
+    "path": "Miranda/velocityx.d64",
+    "bytes": 301989888,
+    "elements": 37748736,
+    "dtype": "float64",
+    "min": -2.2142553100585385,
+    "max": 2.297242939596756,
+    "nonfinite": 0,
+    "dataset": "Miranda",
+    "shape": [
+      256,
+      384,
+      384
+    ],
+    "field": "velocityx"
+  },
+  {
+    "path": "Miranda/velocityy.d64",
+    "bytes": 301989888,
+    "elements": 37748736,
+    "dtype": "float64",
+    "min": -2.0542505460544342,
+    "max": 2.3368404966366274,
+    "nonfinite": 0,
+    "dataset": "Miranda",
+    "shape": [
+      256,
+      384,
+      384
+    ],
+    "field": "velocityy"
+  },
+  {
+    "path": "Miranda/velocityz.d64",
+    "bytes": 301989888,
+    "elements": 37748736,
+    "dtype": "float64",
+    "min": -5.157731782609506,
+    "max": 8.996109694181792,
+    "nonfinite": 0,
+    "dataset": "Miranda",
+    "shape": [
+      256,
+      384,
+      384
+    ],
+    "field": "velocityz"
+  },
+  {
+    "path": "Miranda/viscocity.d64",
+    "bytes": 301989888,
+    "elements": 37748736,
+    "dtype": "float64",
+    "min": -1.6766325784407488,
+    "max": 0.9447011963792198,
+    "nonfinite": 0,
+    "dataset": "Miranda",
+    "shape": [
+      256,
+      384,
+      384
+    ],
+    "field": "viscocity"
+  },
+  {
+    "path": "Hurricane/CLOUDf48.bin.f32",
+    "bytes": 100000000,
+    "elements": 25000000,
+    "dtype": "float32",
+    "min": 0.0,
+    "max": 0.0020479534287005663,
+    "nonfinite": 0,
+    "dataset": "Hurricane",
+    "shape": [
+      100,
+      500,
+      500
+    ],
+    "field": "CLOUDf48.bin"
+  },
+  {
+    "path": "Hurricane/CLOUDf48.log10.bin.f32",
+    "bytes": 100000000,
+    "elements": 25000000,
+    "dtype": "float32",
+    "min": -12.840709686279297,
+    "max": -2.6886799335479736,
+    "nonfinite": 0,
+    "dataset": "Hurricane",
+    "shape": [
+      100,
+      500,
+      500
+    ],
+    "field": "CLOUDf48.log10.bin"
+  },
+  {
+    "path": "Hurricane/PRECIPf48.bin.f32",
+    "bytes": 100000000,
+    "elements": 25000000,
+    "dtype": "float32",
+    "min": 0.0,
+    "max": 0.007505861110985279,
+    "nonfinite": 0,
+    "dataset": "Hurricane",
+    "shape": [
+      100,
+      500,
+      500
+    ],
+    "field": "PRECIPf48.bin"
+  },
+  {
+    "path": "Hurricane/PRECIPf48.log10.bin.f32",
+    "bytes": 100000000,
+    "elements": 25000000,
+    "dtype": "float32",
+    "min": -37.925987243652344,
+    "max": -2.1245994567871094,
+    "nonfinite": 0,
+    "dataset": "Hurricane",
+    "shape": [
+      100,
+      500,
+      500
+    ],
+    "field": "PRECIPf48.log10.bin"
+  },
+  {
+    "path": "Hurricane/Pf48.bin.f32",
+    "bytes": 100000000,
+    "elements": 25000000,
+    "dtype": "float32",
+    "min": -3411.74072265625,
+    "max": 3224.39794921875,
+    "nonfinite": 0,
+    "dataset": "Hurricane",
+    "shape": [
+      100,
+      500,
+      500
+    ],
+    "field": "Pf48.bin"
+  },
+  {
+    "path": "Hurricane/QCLOUDf48.bin.f32",
+    "bytes": 100000000,
+    "elements": 25000000,
+    "dtype": "float32",
+    "min": 0.0,
+    "max": 0.0020479534287005663,
+    "nonfinite": 0,
+    "dataset": "Hurricane",
+    "shape": [
+      100,
+      500,
+      500
+    ],
+    "field": "QCLOUDf48.bin"
+  },
+  {
+    "path": "Hurricane/QCLOUDf48.log10.bin.f32",
+    "bytes": 100000000,
+    "elements": 25000000,
+    "dtype": "float32",
+    "min": -37.79435348510742,
+    "max": -2.6886799335479736,
+    "nonfinite": 0,
+    "dataset": "Hurricane",
+    "shape": [
+      100,
+      500,
+      500
+    ],
+    "field": "QCLOUDf48.log10.bin"
+  },
+  {
+    "path": "Hurricane/QGRAUPf48.bin.f32",
+    "bytes": 100000000,
+    "elements": 25000000,
+    "dtype": "float32",
+    "min": 0.0,
+    "max": 0.007295186631381512,
+    "nonfinite": 0,
+    "dataset": "Hurricane",
+    "shape": [
+      100,
+      500,
+      500
+    ],
+    "field": "QGRAUPf48.bin"
+  },
+  {
+    "path": "Hurricane/QGRAUPf48.log10.bin.f32",
+    "bytes": 100000000,
+    "elements": 25000000,
+    "dtype": "float32",
+    "min": -37.90260696411133,
+    "max": -2.1369636058807373,
+    "nonfinite": 0,
+    "dataset": "Hurricane",
+    "shape": [
+      100,
+      500,
+      500
+    ],
+    "field": "QGRAUPf48.log10.bin"
+  },
+  {
+    "path": "Hurricane/QICEf48.bin.f32",
+    "bytes": 100000000,
+    "elements": 25000000,
+    "dtype": "float32",
+    "min": 0.0,
+    "max": 0.0008463637786917388,
+    "nonfinite": 0,
+    "dataset": "Hurricane",
+    "shape": [
+      100,
+      500,
+      500
+    ],
+    "field": "QICEf48.bin"
+  },
+  {
+    "path": "Hurricane/QICEf48.log10.bin.f32",
+    "bytes": 100000000,
+    "elements": 25000000,
+    "dtype": "float32",
+    "min": -21.75550651550293,
+    "max": -3.0724430084228516,
+    "nonfinite": 0,
+    "dataset": "Hurricane",
+    "shape": [
+      100,
+      500,
+      500
+    ],
+    "field": "QICEf48.log10.bin"
+  },
+  {
+    "path": "Hurricane/QRAINf48.bin.f32",
+    "bytes": 100000000,
+    "elements": 25000000,
+    "dtype": "float32",
+    "min": 0.0,
+    "max": 0.006334645673632622,
+    "nonfinite": 0,
+    "dataset": "Hurricane",
+    "shape": [
+      100,
+      500,
+      500
+    ],
+    "field": "QRAINf48.bin"
+  },
+  {
+    "path": "Hurricane/QRAINf48.log10.bin.f32",
+    "bytes": 100000000,
+    "elements": 25000000,
+    "dtype": "float32",
+    "min": -37.929664611816406,
+    "max": -2.198277711868286,
+    "nonfinite": 0,
+    "dataset": "Hurricane",
+    "shape": [
+      100,
+      500,
+      500
+    ],
+    "field": "QRAINf48.log10.bin"
+  },
+  {
+    "path": "Hurricane/QSNOWf48.bin.f32",
+    "bytes": 100000000,
+    "elements": 25000000,
+    "dtype": "float32",
+    "min": 0.0,
+    "max": 0.0008560260757803917,
+    "nonfinite": 0,
+    "dataset": "Hurricane",
+    "shape": [
+      100,
+      500,
+      500
+    ],
+    "field": "QSNOWf48.bin"
+  },
+  {
+    "path": "Hurricane/QSNOWf48.log10.bin.f32",
+    "bytes": 100000000,
+    "elements": 25000000,
+    "dtype": "float32",
+    "min": -37.84718704223633,
+    "max": -3.0675129890441895,
+    "nonfinite": 0,
+    "dataset": "Hurricane",
+    "shape": [
+      100,
+      500,
+      500
+    ],
+    "field": "QSNOWf48.log10.bin"
+  },
+  {
+    "path": "Hurricane/QVAPORf48.bin.f32",
+    "bytes": 100000000,
+    "elements": 25000000,
+    "dtype": "float32",
+    "min": 0.0,
+    "max": 0.02042071893811226,
+    "nonfinite": 0,
+    "dataset": "Hurricane",
+    "shape": [
+      100,
+      500,
+      500
+    ],
+    "field": "QVAPORf48.bin"
+  },
+  {
+    "path": "Hurricane/TCf48.bin.f32",
+    "bytes": 100000000,
+    "elements": 25000000,
+    "dtype": "float32",
+    "min": -76.55448913574219,
+    "max": 29.646656036376953,
+    "nonfinite": 0,
+    "dataset": "Hurricane",
+    "shape": [
+      100,
+      500,
+      500
+    ],
+    "field": "TCf48.bin"
+  },
+  {
+    "path": "Hurricane/Uf48.bin.f32",
+    "bytes": 100000000,
+    "elements": 25000000,
+    "dtype": "float32",
+    "min": -53.02256774902344,
+    "max": 39.558197021484375,
+    "nonfinite": 0,
+    "dataset": "Hurricane",
+    "shape": [
+      100,
+      500,
+      500
+    ],
+    "field": "Uf48.bin"
+  },
+  {
+    "path": "Hurricane/Vf48.bin.f32",
+    "bytes": 100000000,
+    "elements": 25000000,
+    "dtype": "float32",
+    "min": -45.61463165283203,
+    "max": 48.085792541503906,
+    "nonfinite": 0,
+    "dataset": "Hurricane",
+    "shape": [
+      100,
+      500,
+      500
+    ],
+    "field": "Vf48.bin"
+  },
+  {
+    "path": "Hurricane/Wf48.bin.f32",
+    "bytes": 100000000,
+    "elements": 25000000,
+    "dtype": "float32",
+    "min": -3.241147041320801,
+    "max": 13.333213806152344,
+    "nonfinite": 0,
+    "dataset": "Hurricane",
+    "shape": [
+      100,
+      500,
+      500
+    ],
+    "field": "Wf48.bin"
+  },
+  {
+    "path": "CESM/CLDHGH_1_1800_3600.f32",
+    "bytes": 25920000,
+    "elements": 6480000,
+    "dtype": "float32",
+    "min": 0.0016355195548385382,
+    "max": 0.8956460356712341,
+    "nonfinite": 0,
+    "dataset": "CESM",
+    "shape": [
+      1,
+      1800,
+      3600
+    ],
+    "field": "CLDHGH_1_1800_3600"
+  },
+  {
+    "path": "CESM/CLDLOW_1_1800_3600.f32",
+    "bytes": 25920000,
+    "elements": 6480000,
+    "dtype": "float32",
+    "min": -1.665773802930225e-16,
+    "max": 0.9898849129676819,
+    "nonfinite": 0,
+    "dataset": "CESM",
+    "shape": [
+      1,
+      1800,
+      3600
+    ],
+    "field": "CLDLOW_1_1800_3600"
+  },
+  {
+    "path": "CESM/CLDMED_1_1800_3600.f32",
+    "bytes": 25920000,
+    "elements": 6480000,
+    "dtype": "float32",
+    "min": -3.3373716439327317e-18,
+    "max": 0.7414583563804626,
+    "nonfinite": 0,
+    "dataset": "CESM",
+    "shape": [
+      1,
+      1800,
+      3600
+    ],
+    "field": "CLDMED_1_1800_3600"
+  },
+  {
+    "path": "CESM/CLDTOT_1_1800_3600.f32",
+    "bytes": 25920000,
+    "elements": 6480000,
+    "dtype": "float32",
+    "min": 0.036811720579862595,
+    "max": 0.99018394947052,
+    "nonfinite": 0,
+    "dataset": "CESM",
+    "shape": [
+      1,
+      1800,
+      3600
+    ],
+    "field": "CLDTOT_1_1800_3600"
+  },
+  {
+    "path": "CESM/FLDSC_1_1800_3600.f32",
+    "bytes": 25920000,
+    "elements": 6480000,
+    "dtype": "float32",
+    "min": 90.14784240722656,
+    "max": 421.5673828125,
+    "nonfinite": 0,
+    "dataset": "CESM",
+    "shape": [
+      1,
+      1800,
+      3600
+    ],
+    "field": "FLDSC_1_1800_3600"
+  },
+  {
+    "path": "CESM/FLDS_1_1800_3600.f32",
+    "bytes": 25920000,
+    "elements": 6480000,
+    "dtype": "float32",
+    "min": 108.28536987304688,
+    "max": 439.401611328125,
+    "nonfinite": 0,
+    "dataset": "CESM",
+    "shape": [
+      1,
+      1800,
+      3600
+    ],
+    "field": "FLDS_1_1800_3600"
+  },
+  {
+    "path": "CESM/FLNSC_1_1800_3600.f32",
+    "bytes": 25920000,
+    "elements": 6480000,
+    "dtype": "float32",
+    "min": 38.97915267944336,
+    "max": 164.2308349609375,
+    "nonfinite": 0,
+    "dataset": "CESM",
+    "shape": [
+      1,
+      1800,
+      3600
+    ],
+    "field": "FLNSC_1_1800_3600"
+  },
+  {
+    "path": "CESM/FLNS_1_1800_3600.f32",
+    "bytes": 25920000,
+    "elements": 6480000,
+    "dtype": "float32",
+    "min": 1.9617223739624023,
+    "max": 156.78013610839844,
+    "nonfinite": 0,
+    "dataset": "CESM",
+    "shape": [
+      1,
+      1800,
+      3600
+    ],
+    "field": "FLNS_1_1800_3600"
+  },
+  {
+    "path": "CESM/FLNTC_1_1800_3600.f32",
+    "bytes": 25920000,
+    "elements": 6480000,
+    "dtype": "float32",
+    "min": 143.09596252441406,
+    "max": 318.0638427734375,
+    "nonfinite": 0,
+    "dataset": "CESM",
+    "shape": [
+      1,
+      1800,
+      3600
+    ],
+    "field": "FLNTC_1_1800_3600"
+  },
+  {
+    "path": "CESM/FLNT_1_1800_3600.f32",
+    "bytes": 25920000,
+    "elements": 6480000,
+    "dtype": "float32",
+    "min": 136.2880096435547,
+    "max": 312.9547424316406,
+    "nonfinite": 0,
+    "dataset": "CESM",
+    "shape": [
+      1,
+      1800,
+      3600
+    ],
+    "field": "FLNT_1_1800_3600"
+  },
+  {
+    "path": "CESM/FLUTC_1_1800_3600.f32",
+    "bytes": 25920000,
+    "elements": 6480000,
+    "dtype": "float32",
+    "min": 143.7650909423828,
+    "max": 319.41241455078125,
+    "nonfinite": 0,
+    "dataset": "CESM",
+    "shape": [
+      1,
+      1800,
+      3600
+    ],
+    "field": "FLUTC_1_1800_3600"
+  },
+  {
+    "path": "CESM/FLUT_1_1800_3600.f32",
+    "bytes": 25920000,
+    "elements": 6480000,
+    "dtype": "float32",
+    "min": 136.95310974121094,
+    "max": 314.3041687011719,
+    "nonfinite": 0,
+    "dataset": "CESM",
+    "shape": [
+      1,
+      1800,
+      3600
+    ],
+    "field": "FLUT_1_1800_3600"
+  },
+  {
+    "path": "CESM/FREQSH_1_1800_3600.f32",
+    "bytes": 25920000,
+    "elements": 6480000,
+    "dtype": "float32",
+    "min": 0.008601758629083633,
+    "max": 1.0,
+    "nonfinite": 0,
+    "dataset": "CESM",
+    "shape": [
+      1,
+      1800,
+      3600
+    ],
+    "field": "FREQSH_1_1800_3600"
+  },
+  {
+    "path": "CESM/FREQZM_1_1800_3600.f32",
+    "bytes": 25920000,
+    "elements": 6480000,
+    "dtype": "float32",
+    "min": -4.398442910000079e-17,
+    "max": 0.9632574319839478,
+    "nonfinite": 0,
+    "dataset": "CESM",
+    "shape": [
+      1,
+      1800,
+      3600
+    ],
+    "field": "FREQZM_1_1800_3600"
+  },
+  {
+    "path": "CESM/FSDSC_1_1800_3600.f32",
+    "bytes": 25920000,
+    "elements": 6480000,
+    "dtype": "float32",
+    "min": 0.0,
+    "max": 432.0174255371094,
+    "nonfinite": 0,
+    "dataset": "CESM",
+    "shape": [
+      1,
+      1800,
+      3600
+    ],
+    "field": "FSDSC_1_1800_3600"
+  },
+  {
+    "path": "CESM/FSDS_1_1800_3600.f32",
+    "bytes": 25920000,
+    "elements": 6480000,
+    "dtype": "float32",
+    "min": 0.0,
+    "max": 412.6139831542969,
+    "nonfinite": 0,
+    "dataset": "CESM",
+    "shape": [
+      1,
+      1800,
+      3600
+    ],
+    "field": "FSDS_1_1800_3600"
+  },
+  {
+    "path": "CESM/FSDTOA_1_1800_3600.f32",
+    "bytes": 25920000,
+    "elements": 6480000,
+    "dtype": "float32",
+    "min": 0.0,
+    "max": 498.9794921875,
+    "nonfinite": 0,
+    "dataset": "CESM",
+    "shape": [
+      1,
+      1800,
+      3600
+    ],
+    "field": "FSDTOA_1_1800_3600"
+  },
+  {
+    "path": "CESM/FSNSC_1_1800_3600.f32",
+    "bytes": 25920000,
+    "elements": 6480000,
+    "dtype": "float32",
+    "min": 0.0,
+    "max": 366.48065185546875,
+    "nonfinite": 0,
+    "dataset": "CESM",
+    "shape": [
+      1,
+      1800,
+      3600
+    ],
+    "field": "FSNSC_1_1800_3600"
+  },
+  {
+    "path": "CESM/FSNS_1_1800_3600.f32",
+    "bytes": 25920000,
+    "elements": 6480000,
+    "dtype": "float32",
+    "min": 0.0,
+    "max": 360.9117126464844,
+    "nonfinite": 0,
+    "dataset": "CESM",
+    "shape": [
+      1,
+      1800,
+      3600
+    ],
+    "field": "FSNS_1_1800_3600"
+  },
+  {
+    "path": "CESM/FSNTC_1_1800_3600.f32",
+    "bytes": 25920000,
+    "elements": 6480000,
+    "dtype": "float32",
+    "min": 0.0,
+    "max": 453.0997009277344,
+    "nonfinite": 0,
+    "dataset": "CESM",
+    "shape": [
+      1,
+      1800,
+      3600
+    ],
+    "field": "FSNTC_1_1800_3600"
+  },
+  {
+    "path": "CESM/FSNTOAC_1_1800_3600.f32",
+    "bytes": 25920000,
+    "elements": 6480000,
+    "dtype": "float32",
+    "min": 0.0,
+    "max": 457.24078369140625,
+    "nonfinite": 0,
+    "dataset": "CESM",
+    "shape": [
+      1,
+      1800,
+      3600
+    ],
+    "field": "FSNTOAC_1_1800_3600"
+  },
+  {
+    "path": "CESM/FSNTOA_1_1800_3600.f32",
+    "bytes": 25920000,
+    "elements": 6480000,
+    "dtype": "float32",
+    "min": 0.0,
+    "max": 452.72900390625,
+    "nonfinite": 0,
+    "dataset": "CESM",
+    "shape": [
+      1,
+      1800,
+      3600
+    ],
+    "field": "FSNTOA_1_1800_3600"
+  },
+  {
+    "path": "CESM/FSNT_1_1800_3600.f32",
+    "bytes": 25920000,
+    "elements": 6480000,
+    "dtype": "float32",
+    "min": 0.0,
+    "max": 448.6170959472656,
+    "nonfinite": 0,
+    "dataset": "CESM",
+    "shape": [
+      1,
+      1800,
+      3600
+    ],
+    "field": "FSNT_1_1800_3600"
+  },
+  {
+    "path": "CESM/FSUTOA_1_1800_3600.f32",
+    "bytes": 25920000,
+    "elements": 6480000,
+    "dtype": "float32",
+    "min": 0.0,
+    "max": 358.7221984863281,
+    "nonfinite": 0,
+    "dataset": "CESM",
+    "shape": [
+      1,
+      1800,
+      3600
+    ],
+    "field": "FSUTOA_1_1800_3600"
+  },
+  {
+    "path": "CESM/ICEFRAC_1_1800_3600.f32",
+    "bytes": 25920000,
+    "elements": 6480000,
+    "dtype": "float32",
+    "min": 0.0,
+    "max": 1.0,
+    "nonfinite": 0,
+    "dataset": "CESM",
+    "shape": [
+      1,
+      1800,
+      3600
+    ],
+    "field": "ICEFRAC_1_1800_3600"
+  },
+  {
+    "path": "CESM/LANDFRAC_1_1800_3600.f32",
+    "bytes": 25920000,
+    "elements": 6480000,
+    "dtype": "float32",
+    "min": -2.191459057135966e-14,
+    "max": 1.0,
+    "nonfinite": 0,
+    "dataset": "CESM",
+    "shape": [
+      1,
+      1800,
+      3600
+    ],
+    "field": "LANDFRAC_1_1800_3600"
+  },
+  {
+    "path": "CESM/LHFLX_1_1800_3600.f32",
+    "bytes": 25920000,
+    "elements": 6480000,
+    "dtype": "float32",
+    "min": -6.131728649139404,
+    "max": 570.7407836914062,
+    "nonfinite": 0,
+    "dataset": "CESM",
+    "shape": [
+      1,
+      1800,
+      3600
+    ],
+    "field": "LHFLX_1_1800_3600"
+  },
+  {
+    "path": "CESM/LWCF_1_1800_3600.f32",
+    "bytes": 25920000,
+    "elements": 6480000,
+    "dtype": "float32",
+    "min": -0.11089842021465302,
+    "max": 107.51673889160156,
+    "nonfinite": 0,
+    "dataset": "CESM",
+    "shape": [
+      1,
+      1800,
+      3600
+    ],
+    "field": "LWCF_1_1800_3600"
+  },
+  {
+    "path": "CESM/OCNFRAC_1_1800_3600.f32",
+    "bytes": 25920000,
+    "elements": 6480000,
+    "dtype": "float32",
+    "min": -2.1898168296578292e-14,
+    "max": 1.0,
+    "nonfinite": 0,
+    "dataset": "CESM",
+    "shape": [
+      1,
+      1800,
+      3600
+    ],
+    "field": "OCNFRAC_1_1800_3600"
+  },
+  {
+    "path": "CESM/PBLH_1_1800_3600.f32",
+    "bytes": 25920000,
+    "elements": 6480000,
+    "dtype": "float32",
+    "min": 160.7622528076172,
+    "max": 1411.509521484375,
+    "nonfinite": 0,
+    "dataset": "CESM",
+    "shape": [
+      1,
+      1800,
+      3600
+    ],
+    "field": "PBLH_1_1800_3600"
+  },
+  {
+    "path": "CESM/PCONVB_1_1800_3600.f32",
+    "bytes": 25920000,
+    "elements": 6480000,
+    "dtype": "float32",
+    "min": 51441.91796875,
+    "max": 103485.7421875,
+    "nonfinite": 0,
+    "dataset": "CESM",
+    "shape": [
+      1,
+      1800,
+      3600
+    ],
+    "field": "PCONVB_1_1800_3600"
+  },
+  {
+    "path": "CESM/PCONVT_1_1800_3600.f32",
+    "bytes": 25920000,
+    "elements": 6480000,
+    "dtype": "float32",
+    "min": 36914.83203125,
+    "max": 103134.0,
+    "nonfinite": 0,
+    "dataset": "CESM",
+    "shape": [
+      1,
+      1800,
+      3600
+    ],
+    "field": "PCONVT_1_1800_3600"
+  },
+  {
+    "path": "CESM/PHIS_1_1800_3600.f32",
+    "bytes": 25920000,
+    "elements": 6480000,
+    "dtype": "float32",
+    "min": -919.9720458984375,
+    "max": 53711.91015625,
+    "nonfinite": 0,
+    "dataset": "CESM",
+    "shape": [
+      1,
+      1800,
+      3600
+    ],
+    "field": "PHIS_1_1800_3600"
+  },
+  {
+    "path": "CESM/PRECCDZM_1_1800_3600.f32",
+    "bytes": 25920000,
+    "elements": 6480000,
+    "dtype": "float32",
+    "min": -4.630776650082539e-23,
+    "max": 2.053705543403339e-07,
+    "nonfinite": 0,
+    "dataset": "CESM",
+    "shape": [
+      1,
+      1800,
+      3600
+    ],
+    "field": "PRECCDZM_1_1800_3600"
+  },
+  {
+    "path": "CESM/PRECC_1_1800_3600.f32",
+    "bytes": 25920000,
+    "elements": 6480000,
+    "dtype": "float32",
+    "min": -1.4806424612188673e-26,
+    "max": 2.905907763306459e-07,
+    "nonfinite": 0,
+    "dataset": "CESM",
+    "shape": [
+      1,
+      1800,
+      3600
+    ],
+    "field": "PRECC_1_1800_3600"
+  },
+  {
+    "path": "CESM/PRECL_1_1800_3600.f32",
+    "bytes": 25920000,
+    "elements": 6480000,
+    "dtype": "float32",
+    "min": 4.542232068849172e-37,
+    "max": 2.430656707019807e-07,
+    "nonfinite": 0,
+    "dataset": "CESM",
+    "shape": [
+      1,
+      1800,
+      3600
+    ],
+    "field": "PRECL_1_1800_3600"
+  },
+  {
+    "path": "CESM/PRECSC_1_1800_3600.f32",
+    "bytes": 25920000,
+    "elements": 6480000,
+    "dtype": "float32",
+    "min": -1.2091368754620078e-26,
+    "max": 2.5373600109901417e-08,
+    "nonfinite": 0,
+    "dataset": "CESM",
+    "shape": [
+      1,
+      1800,
+      3600
+    ],
+    "field": "PRECSC_1_1800_3600"
+  },
+  {
+    "path": "CESM/PRECSH_1_1800_3600.f32",
+    "bytes": 25920000,
+    "elements": 6480000,
+    "dtype": "float32",
+    "min": -1.4806424612188673e-26,
+    "max": 1.465932228938982e-07,
+    "nonfinite": 0,
+    "dataset": "CESM",
+    "shape": [
+      1,
+      1800,
+      3600
+    ],
+    "field": "PRECSH_1_1800_3600"
+  },
+  {
+    "path": "CESM/PRECSL_1_1800_3600.f32",
+    "bytes": 25920000,
+    "elements": 6480000,
+    "dtype": "float32",
+    "min": -8.845189797749686e-26,
+    "max": 9.767892095169373e-08,
+    "nonfinite": 0,
+    "dataset": "CESM",
+    "shape": [
+      1,
+      1800,
+      3600
+    ],
+    "field": "PRECSL_1_1800_3600"
+  },
+  {
+    "path": "CESM/PRECT_1_1800_3600.f32",
+    "bytes": 25920000,
+    "elements": 6480000,
+    "dtype": "float32",
+    "min": 6.879329075972633e-29,
+    "max": 5.027384304412408e-07,
+    "nonfinite": 0,
+    "dataset": "CESM",
+    "shape": [
+      1,
+      1800,
+      3600
+    ],
+    "field": "PRECT_1_1800_3600"
+  },
+  {
+    "path": "CESM/PSL_1_1800_3600.f32",
+    "bytes": 25920000,
+    "elements": 6480000,
+    "dtype": "float32",
+    "min": 97673.9921875,
+    "max": 104098.3359375,
+    "nonfinite": 0,
+    "dataset": "CESM",
+    "shape": [
+      1,
+      1800,
+      3600
+    ],
+    "field": "PSL_1_1800_3600"
+  },
+  {
+    "path": "CESM/PS_1_1800_3600.f32",
+    "bytes": 25920000,
+    "elements": 6480000,
+    "dtype": "float32",
+    "min": 51441.91796875,
+    "max": 103610.0078125,
+    "nonfinite": 0,
+    "dataset": "CESM",
+    "shape": [
+      1,
+      1800,
+      3600
+    ],
+    "field": "PS_1_1800_3600"
+  },
+  {
+    "path": "CESM/QFLX_1_1800_3600.f32",
+    "bytes": 25920000,
+    "elements": 6480000,
+    "dtype": "float32",
+    "min": -2.3327152121055406e-06,
+    "max": 0.00022820504091214389,
+    "nonfinite": 0,
+    "dataset": "CESM",
+    "shape": [
+      1,
+      1800,
+      3600
+    ],
+    "field": "QFLX_1_1800_3600"
+  },
+  {
+    "path": "CESM/QREFHT_1_1800_3600.f32",
+    "bytes": 25920000,
+    "elements": 6480000,
+    "dtype": "float32",
+    "min": 8.857809007167816e-05,
+    "max": 0.020603209733963013,
+    "nonfinite": 0,
+    "dataset": "CESM",
+    "shape": [
+      1,
+      1800,
+      3600
+    ],
+    "field": "QREFHT_1_1800_3600"
+  },
+  {
+    "path": "CESM/RHREFHT_1_1800_3600.f32",
+    "bytes": 25920000,
+    "elements": 6480000,
+    "dtype": "float32",
+    "min": 23.47910499572754,
+    "max": 126.41835021972656,
+    "nonfinite": 0,
+    "dataset": "CESM",
+    "shape": [
+      1,
+      1800,
+      3600
+    ],
+    "field": "RHREFHT_1_1800_3600"
+  },
+  {
+    "path": "CESM/SHFLX_1_1800_3600.f32",
+    "bytes": 25920000,
+    "elements": 6480000,
+    "dtype": "float32",
+    "min": -80.91495513916016,
+    "max": 432.60797119140625,
+    "nonfinite": 0,
+    "dataset": "CESM",
+    "shape": [
+      1,
+      1800,
+      3600
+    ],
+    "field": "SHFLX_1_1800_3600"
+  },
+  {
+    "path": "CESM/SNOWHICE_1_1800_3600.f32",
+    "bytes": 25920000,
+    "elements": 6480000,
+    "dtype": "float32",
+    "min": 0.0,
+    "max": 0.6605075001716614,
+    "nonfinite": 0,
+    "dataset": "CESM",
+    "shape": [
+      1,
+      1800,
+      3600
+    ],
+    "field": "SNOWHICE_1_1800_3600"
+  },
+  {
+    "path": "CESM/SNOWHLND_1_1800_3600.f32",
+    "bytes": 25920000,
+    "elements": 6480000,
+    "dtype": "float32",
+    "min": -1.2509563576713765e-16,
+    "max": 1.000152349472046,
+    "nonfinite": 0,
+    "dataset": "CESM",
+    "shape": [
+      1,
+      1800,
+      3600
+    ],
+    "field": "SNOWHLND_1_1800_3600"
+  },
+  {
+    "path": "CESM/SRFRAD_1_1800_3600.f32",
+    "bytes": 25920000,
+    "elements": 6480000,
+    "dtype": "float32",
+    "min": 116.7438735961914,
+    "max": 724.3516235351562,
+    "nonfinite": 0,
+    "dataset": "CESM",
+    "shape": [
+      1,
+      1800,
+      3600
+    ],
+    "field": "SRFRAD_1_1800_3600"
+  },
+  {
+    "path": "CESM/SWCF_1_1800_3600.f32",
+    "bytes": 25920000,
+    "elements": 6480000,
+    "dtype": "float32",
+    "min": -199.1320343017578,
+    "max": 0.0002164320321753621,
+    "nonfinite": 0,
+    "dataset": "CESM",
+    "shape": [
+      1,
+      1800,
+      3600
+    ],
+    "field": "SWCF_1_1800_3600"
+  },
+  {
+    "path": "CESM/TAUX_1_1800_3600.f32",
+    "bytes": 25920000,
+    "elements": 6480000,
+    "dtype": "float32",
+    "min": -1.17769193649292,
+    "max": 0.8379810452461243,
+    "nonfinite": 0,
+    "dataset": "CESM",
+    "shape": [
+      1,
+      1800,
+      3600
+    ],
+    "field": "TAUX_1_1800_3600"
+  },
+  {
+    "path": "CESM/TAUY_1_1800_3600.f32",
+    "bytes": 25920000,
+    "elements": 6480000,
+    "dtype": "float32",
+    "min": -1.226586103439331,
+    "max": 0.7976362705230713,
+    "nonfinite": 0,
+    "dataset": "CESM",
+    "shape": [
+      1,
+      1800,
+      3600
+    ],
+    "field": "TAUY_1_1800_3600"
+  },
+  {
+    "path": "CESM/TGCLDIWP_1_1800_3600.f32",
+    "bytes": 25920000,
+    "elements": 6480000,
+    "dtype": "float32",
+    "min": 0.0007040163036435843,
+    "max": 99.78785705566406,
+    "nonfinite": 0,
+    "dataset": "CESM",
+    "shape": [
+      1,
+      1800,
+      3600
+    ],
+    "field": "TGCLDIWP_1_1800_3600"
+  },
+  {
+    "path": "CESM/TGCLDLWP_1_1800_3600.f32",
+    "bytes": 25920000,
+    "elements": 6480000,
+    "dtype": "float32",
+    "min": 0.028679650276899338,
+    "max": 650.32275390625,
+    "nonfinite": 0,
+    "dataset": "CESM",
+    "shape": [
+      1,
+      1800,
+      3600
+    ],
+    "field": "TGCLDLWP_1_1800_3600"
+  },
+  {
+    "path": "CESM/TMQ_1_1800_3600.f32",
+    "bytes": 25920000,
+    "elements": 6480000,
+    "dtype": "float32",
+    "min": 0.44127339124679565,
+    "max": 59.98318862915039,
+    "nonfinite": 0,
+    "dataset": "CESM",
+    "shape": [
+      1,
+      1800,
+      3600
+    ],
+    "field": "TMQ_1_1800_3600"
+  },
+  {
+    "path": "CESM/TREFHT_1_1800_3600.f32",
+    "bytes": 25920000,
+    "elements": 6480000,
+    "dtype": "float32",
+    "min": 231.59056091308594,
+    "max": 306.3606872558594,
+    "nonfinite": 0,
+    "dataset": "CESM",
+    "shape": [
+      1,
+      1800,
+      3600
+    ],
+    "field": "TREFHT_1_1800_3600"
+  },
+  {
+    "path": "CESM/TREFMNAV_1_1800_3600.f32",
+    "bytes": 25920000,
+    "elements": 6480000,
+    "dtype": "float32",
+    "min": 227.67628479003906,
+    "max": 301.77618408203125,
+    "nonfinite": 0,
+    "dataset": "CESM",
+    "shape": [
+      1,
+      1800,
+      3600
+    ],
+    "field": "TREFMNAV_1_1800_3600"
+  },
+  {
+    "path": "CESM/TREFMXAV_1_1800_3600.f32",
+    "bytes": 25920000,
+    "elements": 6480000,
+    "dtype": "float32",
+    "min": 235.0076446533203,
+    "max": 314.0924377441406,
+    "nonfinite": 0,
+    "dataset": "CESM",
+    "shape": [
+      1,
+      1800,
+      3600
+    ],
+    "field": "TREFMXAV_1_1800_3600"
+  },
+  {
+    "path": "CESM/TROP_P_1_1800_3600.f32",
+    "bytes": 25920000,
+    "elements": 6480000,
+    "dtype": "float32",
+    "min": 8193.5439453125,
+    "max": 28717.751953125,
+    "nonfinite": 0,
+    "dataset": "CESM",
+    "shape": [
+      1,
+      1800,
+      3600
+    ],
+    "field": "TROP_P_1_1800_3600"
+  },
+  {
+    "path": "CESM/TROP_T_1_1800_3600.f32",
+    "bytes": 25920000,
+    "elements": 6480000,
+    "dtype": "float32",
+    "min": 186.61167907714844,
+    "max": 219.76034545898438,
+    "nonfinite": 0,
+    "dataset": "CESM",
+    "shape": [
+      1,
+      1800,
+      3600
+    ],
+    "field": "TROP_T_1_1800_3600"
+  },
+  {
+    "path": "CESM/TROP_Z_1_1800_3600.f32",
+    "bytes": 25920000,
+    "elements": 6480000,
+    "dtype": "float32",
+    "min": 5032.376953125,
+    "max": 17725.728515625,
+    "nonfinite": 0,
+    "dataset": "CESM",
+    "shape": [
+      1,
+      1800,
+      3600
+    ],
+    "field": "TROP_Z_1_1800_3600"
+  },
+  {
+    "path": "CESM/TSMN_1_1800_3600.f32",
+    "bytes": 25920000,
+    "elements": 6480000,
+    "dtype": "float32",
+    "min": 208.8347930908203,
+    "max": 303.6016540527344,
+    "nonfinite": 0,
+    "dataset": "CESM",
+    "shape": [
+      1,
+      1800,
+      3600
+    ],
+    "field": "TSMN_1_1800_3600"
+  },
+  {
+    "path": "CESM/TSMX_1_1800_3600.f32",
+    "bytes": 25920000,
+    "elements": 6480000,
+    "dtype": "float32",
+    "min": 243.02450561523438,
+    "max": 335.89874267578125,
+    "nonfinite": 0,
+    "dataset": "CESM",
+    "shape": [
+      1,
+      1800,
+      3600
+    ],
+    "field": "TSMX_1_1800_3600"
+  },
+  {
+    "path": "CESM/TS_1_1800_3600.f32",
+    "bytes": 25920000,
+    "elements": 6480000,
+    "dtype": "float32",
+    "min": 227.99227905273438,
+    "max": 309.4691467285156,
+    "nonfinite": 0,
+    "dataset": "CESM",
+    "shape": [
+      1,
+      1800,
+      3600
+    ],
+    "field": "TS_1_1800_3600"
+  }
+]

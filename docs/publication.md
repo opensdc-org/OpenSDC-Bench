@@ -1,8 +1,8 @@
 # Result validation and publication
 
-The benchmark repository is the source of the measured data and audit inputs;
-the separate [website repository](https://github.com/opensdc-org/benchmark)
-owns the website presentation and GitHub Pages deployment.
+This repository stores the archived Intel measurements and audit inputs.
+The separate [website repository](https://github.com/opensdc-org/benchmark)
+stores the AMD report and deploys the site through GitHub Pages.
 
 The existing public leaderboard can be rebuilt without the original server:
 
@@ -39,3 +39,14 @@ fields and analyze them with the [quality component](../quality/); they cannot
 be derived from compressed sizes alone. The quality-RD figure generator is
 currently scoped to the published reference algorithms and needs corresponding
 updates when its curve coverage changes.
+
+## Native measurements
+
+The [December experiment](../experiments/native/) publishes nominal-bound trials.
+An audit checks provenance, coverage and the consistency of the measured error
+with its flag. A completed audit can include bound violations. The run count in
+`strict_bound_violations` excludes warmups, which have their own counter.
+`violated_elements` counts individual values across measured trials. Use
+`violated_fields` for the number of distinct fields affected at a given bound.
+A nonfinite reconstruction or an inconsistent flag fails validation.
+Archived measurements retain their original settings and provenance.

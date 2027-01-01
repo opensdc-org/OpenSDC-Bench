@@ -69,7 +69,7 @@ def collect_points(quality, baseline, audit_path, cross_root):
     qa=read_json(quality/"audit.json");pa=read_json(audit_path)
     if not qa["complete"] or qa["error_count"] or qa["actual_points"] != qa["expected_points"]:
         raise ValueError("quality input is not completely audited")
-    if pa["strict_bound_violations"] or pa["max_threads"]!=1 or not pa["input_hashes_rechecked"]:
+    if pa["max_threads"]!=1 or not pa["input_hashes_rechecked"]:
         raise ValueError("baseline is not an audited single-thread study")
     measured=rows(quality/"points.csv");baseline_rows=rows(baseline)
     q={point_key(r):r for r in measured};p={point_key(r):r for r in baseline_rows}
@@ -78,7 +78,7 @@ def collect_points(quality, baseline, audit_path, cross_root):
     grouped=defaultdict(list);field_hashes={};excluded=set()
     for key,qrow in q.items():
         dataset,field,codec,alpha=key;perf=p[key]
-        if qrow["verification"]!="ok":raise ValueError(f"unverified point {key}")
+        if qrow["verification"] not in ("ok","violation"):raise ValueError(f"unverified point {key}")
         if qrow["suspected_fill_value"]=="True" or qrow["duplicate_of"]:
             excluded.add((dataset,field));continue
         if not math.isclose(float(qrow["ratio"]),float(perf["ratio"]),rel_tol=1e-10):
@@ -168,7 +168,7 @@ def include_unit_score_tick(ax):
 def render_figures(points, output, *, codecs=CODECS, metrics=METRICS, labels=None, unavailable=()):
     """Use the same panels for audited field data and supplied aggregate reports."""
     if labels is None:
-        labels = {"SZ3": "SZ3.3"}
+        labels = {"SZ3": "SZ3.4"}
     output.mkdir(parents=True,exist_ok=True)
     plt.rcParams.update({"font.size":11,"axes.titlesize":13,"axes.spines.top":False,
                          "axes.spines.right":False,"pdf.fonttype":42,"ps.fonttype":42})

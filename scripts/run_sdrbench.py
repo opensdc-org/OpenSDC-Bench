@@ -2,7 +2,7 @@
 """Sequential single-core suite with explicit shapes/dtypes and NYX result reuse."""
 import argparse,datetime,fcntl,hashlib,json,os,platform,random,resource,shutil,subprocess,sys,time
 from pathlib import Path
-from rounding_sdrbench import normalize_bound,repair_roundoff_job
+from native_protocol import valid_measurement
 ROOT=Path(__file__).resolve().parents[1]
 CODECS=['ZFP','PFPL','SPERR','SZ3','Falcons']
 SHAPES={'Miranda':[256,384,384],'CESM':[1,1800,3600],'JHTDB':[512,512,512],
@@ -75,8 +75,7 @@ def main():
   'binaries':binaries,'created':datetime.datetime.now().isoformat(),
   'timing_scope':'native adapter operation including configuration/allocation; excludes input copy, file I/O, process startup, validation and final output destruction',
   'error_mode':'range-relative pointwise absolute error: alpha*(max-min)',
-  'SPERR_float32_policy':'reserve one worst-case output float32 ULP when bound > 2 ULP; otherwise half nominal bound',
-  'SPERR_float64_policy':'pass nominal bound; no float32 output conversion',
+  'tolerance_policy':'Pass nominal FP64 bound once per call. Check reconstructed values in FP64.',
   'SPERR_2D':'official 2D C API; include native 10-byte header; no 3D padding',
   'SPERR_3D_chunks':'min(dimension,256) on each axis',
   'units':'MiB/s = 1048576 bytes/s for aggregate reports','order':'C (z,y,x), x fastest; z=1 denotes true 2D',
@@ -90,7 +89,7 @@ def main():
   metadata['project_commit_initial']=prior.get('project_commit_initial',prior['project_commit'])
   metadata['resumes']=prior.get('resumes',[])+[{'at':datetime.datetime.now().isoformat(),'project_commit':metadata['project_commit']}]
  dump(out/'metadata.json',metadata)
- env=os.environ.copy();env.update({k:'1' for k in ['OMP_NUM_THREADS','OMP_THREAD_LIMIT','OPENBLAS_NUM_THREADS','MKL_NUM_THREADS','NUMEXPR_NUM_THREADS']});env['OMP_DYNAMIC']='FALSE'
+ env=os.environ.copy();env["LFCB_SPERR_THREADS"]="1";env.update({k:'1' for k in ['OMP_NUM_THREADS','OMP_THREAD_LIMIT','OPENBLAS_NUM_THREADS','MKL_NUM_THREADS','NUMEXPR_NUM_THREADS']});env['OMP_DYNAMIC']='FALSE'
  jobs=[(f,c) for f in fields for c in a.codecs];random.Random(a.seed).shuffle(jobs)
  hashes={};failures=[];completed=0;reused=0
  def reused_rows(f,c,digest):
@@ -107,7 +106,7 @@ def main():
    for alpha in a.alphas:
     rows=[r for r in candidates if r['alpha']==alpha and ((r['warmup'] and 1-a.warmups<=r['repeat']<=0) or (not r['warmup'] and 1<=r['repeat']<=prefix))]
     if len(rows)!=a.warmups+prefix or len({(r['warmup'],r['repeat']) for r in rows})!=len(rows):break
-    if any(r['build_manifest_sha256']!=builds[kind] or r['input_sha256']!=digest or r['status']!='ok' or r['cpu']!=a.cpu or r['shape']!=f['shape'] or r['dtype']!=f['dtype'] or r['dataset']!=f['dataset'] or r['field']!=f['field'] or r['codec']!=c for r in rows):break
+    if any(r['build_manifest_sha256']!=builds[kind] or r['input_sha256']!=digest or not valid_measurement(r) or r['cpu']!=a.cpu or r['shape']!=f['shape'] or r['dtype']!=f['dtype'] or r['dataset']!=f['dataset'] or r['field']!=f['field'] or r['codec']!=c for r in rows):break
     picked.extend({**r,'reused':True,'measurement_origin':r.get('measurement_origin',str(raw)),'reuse_source':str(raw)} for r in rows)
    else:
     best=(picked,[str(raw)],old['max_observed_threads'],prefix)
@@ -123,7 +122,7 @@ def main():
    selected=[r for r in map(json.loads,raw.read_text().splitlines()) if r['alpha']==alpha and
     ((r['warmup'] and 1-a.warmups<=r['repeat']<=0) or (not r['warmup'] and 1<=r['repeat']<=a.repetitions))]
    if len(selected)!=a.warmups+a.repetitions:return best
-   if any(r['build_manifest_sha256']!=builds['legacy'] or r['status']!='ok' or r['cpu']!=a.cpu for r in selected):return best
+   if any(r['build_manifest_sha256']!=builds['legacy'] or not valid_measurement(r) or r['cpu']!=a.cpu for r in selected):return best
    rows.extend({**r,'dtype':'float32','measurement_origin':str(raw),'reused':True,'build_kind':'legacy'} for r in selected)
    origins.append(str(raw));threads=max(threads,old['max_observed_threads'])
   return rows,origins,threads,a.repetitions
@@ -135,8 +134,6 @@ def main():
   if a.resume and raw.exists() and done.exists() and json.loads(done.read_text())['status']=='ok':
    if json.loads(done.read_text())['input_sha256']!=digest:raise ValueError('Input changed since previous run: '+str(path))
    completed+=1;print('RESUME_SKIP',f['dataset'],stem,flush=True);continue
-  if a.resume and raw.exists() and done.exists() and repair_roundoff_job(ROOT,folder,stem,f,codec,digest,config,env):
-   completed+=1;print('ROUNDING_REPAIRED',f['dataset'],stem,flush=True);continue
   if a.resume and any((folder/(stem+ext)).exists() for ext in ('.jsonl','.log','.done.json')):
    previous=folder/'attempts'/stem/datetime.datetime.now().strftime('%Y%m%d-%H%M%S-%f');previous.mkdir(parents=True)
    for ext in ('.jsonl','.log','.done.json'):
@@ -146,6 +143,7 @@ def main():
   imported=reused_rows(f,codec,digest);bad=extra_warmups=0;rc=0;job_resources=None
   rows,origins,threads,prefix=imported if imported else ([],[],0,0)
   count=sum(not r['warmup'] for r in rows);reused+=count
+  violated=sum(not r['warmup'] and r['violations']>0 for r in rows)
   prefix_stream=''.join(json.dumps(r,allow_nan=False)+'\n' for r in rows)
   import_log='Imported existing C++ API measurements from:\n'+'\n'.join(origins)+'\n' if origins else ''
   if prefix==a.repetitions:
@@ -153,14 +151,7 @@ def main():
   else:
    kind='legacy' if f['dtype']=='float32' and f['shape'][0]>1 else 'typed'
    binary=ROOT/('build/bin/bench_'+codec.lower() if kind=='legacy' else 'build/typed/bin/bench_'+codec.lower()+('_f64' if f['dtype']=='float64' else '_f32'))
-   aliases={}
-   for alpha in a.alphas:
-    actual={r.get('native_alpha',alpha) for r in rows if r['alpha']==alpha} or {alpha}
-    if len(actual)!=1:raise ValueError('Inconsistent effective tolerance in imported repeats: '+stem)
-    native_alpha=actual.pop()
-    if native_alpha in aliases:raise ValueError('Aliased native tolerances: '+stem)
-    aliases[native_alpha]=alpha
-   cmd=['taskset','-c',str(a.cpu),str(binary),str(path),*map(str,f['shape']),str(a.repetitions-prefix),str(a.warmups),*map(str,aliases)]
+   cmd=['taskset','-c',str(a.cpu),str(binary),str(path),*map(str,f['shape']),str(a.repetitions-prefix),str(a.warmups),*map(str,a.alphas)]
    usage0=resource.getrusage(resource.RUSAGE_CHILDREN);wall0=time.perf_counter()
    with (folder/(stem+'.log')).open('w') as log,raw.open('w') as stream:
     log.write(import_log);stream.write(prefix_stream);stream.flush()
@@ -171,7 +162,6 @@ def main():
      except FileNotFoundError:pass
      if line.startswith('LFCB_RESULT '):
       r=json.loads(line[len('LFCB_RESULT '):]);r.update({'dataset':f['dataset'],'field':f['field'],'dtype':f['dtype'],'shape':f['shape'],'input_sha256':digest,'build_manifest_sha256':builds[kind],'build_kind':kind,'reused':False})
-      r=normalize_bound(r,aliases[r['alpha']])
       try:
        stat=Path(f'/proc/{proc.pid}/stat').read_text().rsplit(')',1)[1].split()
        r['observed_child_cpu_seconds_total']=(int(stat[11])+int(stat[12]))/os.sysconf('SC_CLK_TCK')
@@ -179,7 +169,8 @@ def main():
        r['observed_job_wall_seconds_total']=time.perf_counter()-wall0
       except FileNotFoundError:pass
       if r['cpu']!=a.cpu or r['min']!=f['min'] or r['max']!=f['max']:r['status']='provenance_mismatch'
-      bad+=r['status']!='ok'
+      bad+=not valid_measurement(r)
+      violated+=not r['warmup'] and r['violations']>0
       if prefix and r['warmup']:
        extra_warmups+=1
        print('ADDITIONAL_WARMUP',f['dataset'],stem,'alpha',r['alpha'],'status',r['status'],flush=True)
@@ -195,7 +186,7 @@ def main():
     'child_minor_faults':usage1.ru_minflt-usage0.ru_minflt,'child_involuntary_context_switches':usage1.ru_nivcsw-usage0.ru_nivcsw}
   expected_extra=len(a.alphas)*a.warmups if 0<prefix<a.repetitions else 0
   status='ok' if rc==0 and count==len(a.alphas)*a.repetitions and bad==0 and threads<=1 and extra_warmups==expected_extra else 'failed'
-  result={'status':status,'returncode':rc,'measured_records':count,'bad_records':bad,'max_observed_threads':threads,
+  result={'status':status,'returncode':rc,'measured_records':count,'bad_records':bad,'violated_runs':violated,'max_observed_threads':threads,
    'command_or_import_origins':cmd,'input_sha256':digest,'reused':prefix==a.repetitions,'job_resources':job_resources,
    'import_origins':origins,'imported_repetitions_per_bound':prefix,'native_repetitions_per_bound':a.repetitions-prefix,
    'additional_warmups_logged':extra_warmups}

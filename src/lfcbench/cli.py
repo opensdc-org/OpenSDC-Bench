@@ -119,7 +119,7 @@ def main(argv=None):
         if args.command == "run":
             counts = run_config(args.config, args.output, registry)
             print(f"Results: {args.output} | ok={counts['ok']} violation={counts['violation']} error={counts['error']}")
-            return 0 if counts["ok"] > 0 and not (counts["violation"] or counts["error"]) else 1
+            return 0 if (counts["ok"] or counts["violation"]) and not counts["error"] else 1
         if args.command == "report":
             rows = summarize(args.results)
             print_summary(rows)

@@ -4,13 +4,14 @@ import json,os,subprocess
 from pathlib import Path
 import numpy as np
 from run_sdrbench import CODECS,dump
+from native_protocol import valid_measurement
 ROOT=Path(__file__).resolve().parents[1]
 def main():
- out=ROOT/'results/smoke-typed';out.mkdir(exist_ok=True)
+ out=ROOT/'results/smoke-typed';out.mkdir(parents=True,exist_ok=True)
  cases=[('CESM2D','/data0/lb/sdrbench/CESM/TREFHT_1_1800_3600.f32','<f4',(1,1800,3600),(1,64,80)),
         ('Miranda64','/data0/lb/sdrbench/Miranda/velocityx.d64','<f8',(256,384,384),(24,32,40)),
         ('NYX32','/data0/lb/sdrbench/NYX/velocity_x.f32','<f4',(512,512,512),(24,32,40))]
- env=os.environ.copy();env.update({'OMP_NUM_THREADS':'1','OMP_THREAD_LIMIT':'1','OMP_DYNAMIC':'FALSE','OPENBLAS_NUM_THREADS':'1','MKL_NUM_THREADS':'1'})
+ env=os.environ.copy();env.update({'LFCB_SPERR_THREADS':'1','OMP_NUM_THREADS':'1','OMP_THREAD_LIMIT':'1','OMP_DYNAMIC':'FALSE','OPENBLAS_NUM_THREADS':'1','MKL_NUM_THREADS':'1'})
  all_rows=[];checks=[]
  for label,source,dtype,shape,crop in cases:
   full=np.memmap(source,dtype=dtype,mode='r',shape=shape);start=[max(0,(n-c)//2) for n,c in zip(shape,crop)]
@@ -24,7 +25,7 @@ def main():
    (out/(label+'__'+codec+'.log')).write_text(proc.stdout)
    rows=[json.loads(l[len('LFCB_RESULT '):]) for l in proc.stdout.splitlines() if l.startswith('LFCB_RESULT ')]
    assert proc.returncode==0 and len(rows)==6,(label,codec,proc.stdout[-2000:])
-   assert all(r['status']=='ok' and r['violations']==0 and r['cpu']==2 for r in rows),(label,codec,rows)
+   assert all(valid_measurement(r) and r['cpu']==2 for r in rows),(label,codec,rows)
    for r in rows:r['smoke_case']=label
    all_rows+=rows
    if label=='NYX32':
@@ -33,7 +34,7 @@ def main():
     assert len(previous)==6
     for x,y in zip(rows,previous):
      for key in ('compressed_bytes','max_abs_error','rmse','nrmse','violations','effective_bound'):assert x[key]==y[key],(codec,key,x[key],y[key])
-   checks.append({'case':label,'codec':codec,'points':len(rows),'status':'ok'})
+   checks.append({'case':label,'codec':codec,'points':len(rows),'violated_runs':sum(r['violations']>0 for r in rows),'status':'ok'})
    print('PASS',label,codec,flush=True)
  (out/'records.jsonl').write_text(''.join(json.dumps(r,allow_nan=False)+'\n' for r in all_rows));dump(out/'checks.json',checks)
  print('SMOKE_COMPLETE',len(all_rows),'strict-bound records; legacy equivalence verified',flush=True)

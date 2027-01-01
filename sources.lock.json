@@ -12,7 +12,7 @@
   "SZ3": {
     "url": "https://github.com/szcompressor/SZ3.git",
     "path": "third_party/SZ3",
-    "commit": "0ebe6fa26b0aa2e274d13b78df81a81e2db1b268"
+    "commit": "592df793eb596d952242aa9fec9cbe5e68782aae"
   },
   "ZFP": {
     "url": "https://github.com/LLNL/zfp.git",

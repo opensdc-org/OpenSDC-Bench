@@ -25,7 +25,7 @@ def main():
    done=root/(name+'.done.json')
    if not done.exists() or json.loads(done.read_text())['status']!='ok':raise SystemExit('incomplete/failed job: '+name)
    rows=[json.loads(x) for x in (root/(name+'.jsonl')).read_text().splitlines()]
-   if any(x['status']!='ok' for x in rows):raise SystemExit('error bound or decode failure: '+name)
+   if any(x['status'] not in ('ok', 'violation') for x in rows):raise SystemExit('invalid record or decode failure: '+name)
    records.extend(r for r in rows if not r['warmup'])
  grouped=collections.defaultdict(list)
  for r in records:grouped[r['field'],r['codec'],r['alpha']].append(r)
@@ -39,7 +39,8 @@ def main():
     mean=lambda k:statistics.fmean(r[k] for r in values)
     raw=values[0]['original_bytes'];compressed=mean('compressed_bytes');c=mean('compress_seconds');d=mean('decompress_seconds')
     nrmse=math.sqrt(statistics.fmean(r['nrmse']**2 for r in values))
-    summaries.append({'field':field,'codec':codec,'alpha':alpha,'repetitions':reps,'original_bytes':raw,'mean_compressed_bytes':compressed,'ratio':raw/compressed,'bits_per_value':compressed*8/values[0]['elements'],'mean_compress_seconds':c,'mean_decompress_seconds':d,'compress_MiB_s':raw/1048576/c,'decompress_MiB_s':raw/1048576/d,'compress_time_std_seconds':statistics.stdev(r['compress_seconds'] for r in values) if reps>1 else 0,'decompress_time_std_seconds':statistics.stdev(r['decompress_seconds'] for r in values) if reps>1 else 0,'nrmse':nrmse,'psnr_db':-20*math.log10(nrmse) if nrmse else None,'max_abs_error':max(r['max_abs_error'] for r in values),'absolute_bound':values[0]['absolute_bound']})
+    summaries.append({'field':field,'codec':codec,'alpha':alpha,'repetitions':reps,'original_bytes':raw,'mean_compressed_bytes':compressed,'ratio':raw/compressed,'bits_per_value':compressed*8/values[0]['elements'],'mean_compress_seconds':c,'mean_decompress_seconds':d,'compress_MiB_s':raw/1048576/c,'decompress_MiB_s':raw/1048576/d,'compress_time_std_seconds':statistics.stdev(r['compress_seconds'] for r in values) if reps>1 else 0,'decompress_time_std_seconds':statistics.stdev(r['decompress_seconds'] for r in values) if reps>1 else 0,'nrmse':nrmse,'psnr_db':-20*math.log10(nrmse) if nrmse else None,'max_abs_error':max(r['max_abs_error'] for r in values),'absolute_bound':values[0]['absolute_bound'],
+     'violations':sum(r['violations'] for r in values),'max_error_ratio':max(r['max_error_ratio'] for r in values)})
  write_csv(root/'summary_by_field.csv',summaries)
  aggregate=[]
  for codec in ORDER:
@@ -48,7 +49,7 @@ def main():
    rows=[r for r in summaries if r['codec']==codec and r['alpha']==alpha]
    raw=sum(r['original_bytes'] for r in rows);comp=sum(r['mean_compressed_bytes'] for r in rows);c=sum(r['mean_compress_seconds'] for r in rows);d=sum(r['mean_decompress_seconds'] for r in rows)
    nr=math.sqrt(statistics.fmean(r['nrmse']**2 for r in rows))
-   aggregate.append({'codec':codec,'alpha':alpha,'fields':len(rows),'ratio':raw/comp,'bits_per_value':32*comp/raw,'compress_MiB_s':raw/1048576/c,'decompress_MiB_s':raw/1048576/d,'psnr_db':-20*math.log10(nr) if nr else None,'rms_field_nrmse':nr})
+   aggregate.append({'codec':codec,'alpha':alpha,'fields':len(rows),'violated_fields':sum(r['violations']>0 for r in rows),'ratio':raw/comp,'bits_per_value':32*comp/raw,'compress_MiB_s':raw/1048576/c,'decompress_MiB_s':raw/1048576/d,'psnr_db':-20*math.log10(nr) if nr else None,'rms_field_nrmse':nr})
  write_csv(root/'summary_aggregate.csv',aggregate)
  figdir=root/'figures';figdir.mkdir(exist_ok=True)
  plt.rcParams.update({'font.size':11,'axes.spines.top':False,'axes.spines.right':False,'pdf.fonttype':42,'ps.fonttype':42})

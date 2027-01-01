@@ -27,7 +27,7 @@ Python 接口支持 CPU 上的 SZ3、ZFP、无压缩对照，以及由用户注�
 | 目录 | 内容 |
 | --- | --- |
 | [`src/lfcbench/`](src/lfcbench/) | Python 接口、压缩器和质量指标注册 |
-| [`native/`](native/)、[`native_typed/`](native_typed/) | 单线程 C++ 原生评测驱动 |
+| [`native/`](native/)、[`native_typed/`](native_typed/) | C++ 原生评测驱动和 SPERR 3D OpenMP 分块 |
 | [`quality/`](quality/) | LFCQuality C/C++ 和 Python 质量分析库 |
 | [`datasets/`](datasets/) | 数据来源、字段清单与获取说明 |
 | [`scripts/`](scripts/) | 数据验证、实验、审计、绘图和榜单生成 |
@@ -162,8 +162,8 @@ class MyCompressor(Compressor):
 - 输入加载、复制、序列化及质量验证不包含在压缩/解压计时中；计时包含 Python 适配器调用。CPU 同步方法为空，GPU 适配和独立 kernel 计时暂不支持。
 - 测量压缩后大小时包含框架头部及插件元数据；`payload_bytes` 同时单独记录。吞吐定义为原始字节数除以时间，单位 MiB/s。
 - 每次都用新的压缩器实例解压，以 float64 计算最大绝对误差、RMSE、偏差、PSNR、超限点数。`psnr_db: null` 表示零误差或数据范围为零；超限记录不会算作成功。
-- 保存完整参数、范围、绝对误差上限、Python/NumPy/压缩器版本、主机与线程环境。失败也会保存到 JSONL，非零退出码表示出现失败或超限。
-- JSONL 是逐次原始记录；`report` 只用通过检查的重复计算中位数，同时列出失败和超限数。
+- 保存完整参数、范围、绝对误差上限、Python/NumPy/压缩器版本、主机与线程环境。运行失败也会写入 JSONL。仅发生有限值超界时，命令可正常完成。
+- JSONL 保存逐次原始记录。`report` 使用所有完成的测量计算中位数，包括超界样本，并分别列出超界和运行失败次数。
 
 `plot` 按数据集生成 rate–distortion、压缩和解压吞吐图。零 RMSE 的点不出现在对数误差图中，但仍在吞吐图和原始记录里。
 
@@ -171,7 +171,7 @@ Python 适配器路径当前没有自动续跑、GPU 执行或针对具体科学
 
 ## SDRBench 原生接口测试
 
-网页使用的五个压缩器通过 `native/` 和 `native_typed/` 下的 C++ 驱动调用原生 API；
+五个内置后端通过 `native/` 和 `native_typed/` 下的 C++ 驱动调用原生 API；
 这与上面的 Python 压缩器适配器是两条独立的测试路径。`third_party/` 的 Git
 submodule 和 `sources.lock.json` 固定了五个官方仓库的版本。首次克隆后，在 Linux
 源码目录中执行：
@@ -194,8 +194,22 @@ lfcbench native-suite-plot results/my-sdrbench --output results/my-sdrbench-plot
 `native-suite --help` 可选择数据集、误差范围、压缩器和重复次数。驱动使用单线程
 原生 API 计时，记录原始结果并单独验证误差；`native/` 为 float32 3D 路径，
 `native_typed/` 还支持原始 float64 和真正的 2D 输入。进程启动、文件读取、输入复制
-及验证不计入压缩/解压时间。结果记录名义误差和实际传给压缩器的容差；SPERR float32
-保留舍入余量，SZ3 的边界重试也保留原始失败记录。具体源版本见 `sources.lock.json`，
+及验证不计入压缩/解压时间。
+
+### 原生误差核验与 SPERR 并行测试
+
+每个字段按 FP64 计算绝对界 `τ = α × (max(X) − min(X))`。PFPL、SPERR 和 SZ3 v3.4.0
+均接收这个标称值，PFPL 的 FP32 接口按原生参数类型转换。每次请求只调用一次压缩和解压，
+不调整容差。驱动逐元素检查 `abs(double(Y[i]) - double(X[i])) > τ`，等于上界视为通过。
+输出保留 `violations`、`max_abs_error`、`max_error_ratio` 和 `status`。超界记录标记为
+`violation`，仍计入汇总。非有限输出、解码失败和缺失记录仍导致审核失败。
+`absolute_bound` 与兼容字段 `effective_bound` 均表示原生调用前的 FP64 值。
+
+[复现实验](experiments/native/)列出 119 个字段、六档误差界、单线程质量分析和 SPERR 的
+OpenMP/NUMA 布局。单线程沿用各轴最多 256 的分块。多线程按线程数缩小 3D 分块，
+在标准错误与每行 JSON 中记录传给 SPERR 的 x、y、z 块尺寸。二维 CESM 仅运行单线程。
+
+当前版本见 `sources.lock.json`。旧版 Intel 数据保持原始实验口径。
 参考实验的仓库版本见 `reference.lock.json`。完整数据、审计报告和当时的 Git 源码
 快照可从网页下载；源码快照也可在本仓库使用 `git clone docs/data/sdrbench/native-source.bundle <目标目录>` 检出。
 

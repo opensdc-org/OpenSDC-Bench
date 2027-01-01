@@ -26,16 +26,16 @@ def summarize(path: Path):
             groups.setdefault(key, []).append(record)
     rows = []
     for key, records in sorted(groups.items(), key=lambda x: tuple(str(y) for y in x[0])):
-        ok = [r["metrics"] for r in records if r.get("status") == "ok" and "metrics" in r]
+        measured = [r["metrics"] for r in records if r.get("status") in ("ok", "violation") and "metrics" in r]
         def median(field):
-            return statistics.median(m[field] for m in ok) if ok else None
+            return statistics.median(m[field] for m in measured) if measured else None
         row = dict(zip(FIELDS[:5], key))
         row.update({status: sum(r.get("status") == status for r in records) for status in ("ok", "violation", "error")})
         row.update({"median_ratio": median("compression_ratio"), "median_bits_per_value": median("bits_per_value"),
                     "median_compress_mib_s": median("compress_mib_per_second"),
                     "median_decompress_mib_s": median("decompress_mib_per_second"),
                     "median_rmse": median("rmse"),
-                    "max_abs_error": max((m["max_abs_error"] for m in ok), default=None)})
+                    "max_abs_error": max((m["max_abs_error"] for m in measured), default=None)})
         rows.append(row)
     return rows
 

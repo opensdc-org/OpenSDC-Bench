@@ -29,7 +29,7 @@ def main():
    source='third_party/'+DIRS.get(name,name);build='build/'+name
    run(['cmake','-S',source,'-B',build,'-DCMAKE_BUILD_TYPE=Release','-DBUILD_SHARED_LIBS=OFF','-DCMAKE_CXX_FLAGS='+flags,'-DCMAKE_C_FLAGS='+flags,*options])
    run(['cmake','--build',build,'--parallel',a.jobs,*(['--target',*targets] if targets else [])])
-  cmake('SPERR',['-DUSE_OMP=OFF','-DBUILD_UNIT_TESTS=OFF','-DBUILD_CLI_UTILITIES=OFF','-DENABLE_AVX2=ON'])
+  cmake('SPERR',['-DUSE_OMP=ON','-DBUILD_UNIT_TESTS=OFF','-DBUILD_CLI_UTILITIES=OFF','-DENABLE_AVX2=ON'])
   cmake('ZFP',['-DZFP_WITH_OPENMP=OFF','-DBUILD_TESTING=OFF','-DBUILD_UTILITIES=OFF','-DBUILD_ZFPY=OFF'])
   cmake('SZ3',['-DBUILD_TESTING=OFF','-DBUILD_SZ3_BINARY=OFF'])
   cmake('Falcons',['-DBUILD_TESTING=OFF','-DBUILD_Falcons_BINARY=OFF','-DENABLE_AVX2=ON'],['Falcons_fse'])
@@ -37,7 +37,7 @@ def main():
   run([*common,'-c','native/driver.cpp','-o','build/driver.o'])
   specs={
    'PFPL':['native/pfpl.cpp','native/pfpl_encode.cpp','native/pfpl_decode.cpp','-mno-fma','-Wno-unknown-pragmas'],
-   'SPERR':['native/sperr.cpp','-Ithird_party/SPERR/include','-Ibuild/SPERR','build/SPERR/src/libSPERR.a'],
+   'SPERR':['native/sperr.cpp','-Ithird_party/SPERR/include','-Ibuild/SPERR','build/SPERR/src/libSPERR.a','-fopenmp'],
    'ZFP':['native/zfp.cpp','-Ithird_party/zfp/include','-Ibuild/ZFP/include','build/ZFP/lib/libzfp.a'],
    'SZ3':['native/sz3.cpp','-Ithird_party/SZ3/include','-Ibuild/SZ3/include','-DSZ3_DEBUG_TIMINGS=0','-DSZ3_USE_SKA_HASH=1','-fopenmp','-lzstd'],
    'Falcons':['native/falcons.cpp','-Ithird_party/Falcons/include','-Ibuild/Falcons/include','-DFalcons_DEBUG_TIMINGS=0','-DFalcons_USE_SKA_HASH=1','-fopenmp','build/Falcons/libFalcons_fse.a','-lzstd'],

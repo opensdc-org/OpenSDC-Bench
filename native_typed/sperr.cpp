@@ -1,13 +1,15 @@
 #include "adapter.hpp"
 #include <SPERR_C_API.h>
-#include <algorithm>
+#include "../native/sperr_chunks.hpp"
 const char*codec_name(){return "SPERR";}
 Blob compress_api(const Scalar*data,Shape s,double eps){
+ const size_t threads=lfcb::sperr_threads();
+ const auto chunks=lfcb::sperr_chunks(s.x,s.y,s.z,threads);
  void*p=nullptr;size_t bytes=0;
  constexpr int is_float=sizeof(Scalar)==4;
  int rc;
  if(s.z==1) rc=C_API::sperr_comp_2d(data,is_float,s.x,s.y,3,eps,1,&p,&bytes);
- else rc=C_API::sperr_comp_3d(data,is_float,s.x,s.y,s.z,std::min(s.x,size_t(256)),std::min(s.y,size_t(256)),std::min(s.z,size_t(256)),3,eps,1,&p,&bytes);
+ else rc=C_API::sperr_comp_3d(data,is_float,s.x,s.y,s.z,chunks[0],chunks[1],chunks[2],3,eps,threads,&p,&bytes);
  require(rc==0,"SPERR compression failed");return Blob(p,bytes);
 }
 Blob decompress_api(const Blob&b,Shape expected){
@@ -18,6 +20,6 @@ Blob decompress_api(const Blob&b,Shape expected){
  if(expected.z==1){
   require(b.bytes>10,"SPERR 2D stream too short");
   rc=C_API::sperr_decomp_2d((const unsigned char*)b.data+10,b.bytes-10,sizeof(Scalar)==4,x,y,&p);
- }else rc=C_API::sperr_decomp_3d(b.data,b.bytes,sizeof(Scalar)==4,1,&x,&y,&z,&p);
+ }else rc=C_API::sperr_decomp_3d(b.data,b.bytes,sizeof(Scalar)==4,lfcb::sperr_threads(),&x,&y,&z,&p);
  require(rc==0,"SPERR decode failed");return Blob(p,x*y*z*sizeof(Scalar));
 }

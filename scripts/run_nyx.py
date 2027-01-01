@@ -2,6 +2,7 @@
 """Sequential, CPU-pinned native API benchmark, with resumable job records."""
 import argparse, datetime, hashlib, json, os, platform, random, subprocess, sys, time
 from pathlib import Path
+from native_protocol import valid_measurement
 ROOT=Path(__file__).resolve().parents[1]
 CODECS=['ZFP','PFPL','SPERR','SZ3','Falcons']
 def main():
@@ -21,10 +22,10 @@ def main():
   if not a.resume:p.error('output already has a run; use a new output or --resume')
   if json.loads(config_path.read_text())!=config:p.error('resume configuration/build mismatch')
  else:config_path.write_text(json.dumps(config,indent=2)+'\n')
- metadata={'host':platform.node(),'platform':platform.platform(),'python':sys.version,'cpuinfo':Path('/proc/cpuinfo').read_text().split('model name')[1].split('\n')[0].strip(':\t '),'sources':manifest['sources'],'timing_scope':'native in-memory adapter operation including setup and allocation; excludes file I/O, process startup, input copy, validation, and output destruction','units':'MiB/s = 1048576 bytes/s for aggregate reports','spatial_order':'C order (z,y,x), x fastest','SPERR_chunks':[min(256,n) for n in a.shape[::-1]],'SPERR_tolerance_policy':'reserve one worst-case float32 output ULP when bound > 2 ULP; otherwise pass half bound; retain nominal and effective bounds','PFPL_mode':'ABS, tolerance rounded downward to float32','aggregation':'arithmetic mean repeat time; sum field bytes divided by sum field mean time'}
+ metadata={'host':platform.node(),'platform':platform.platform(),'python':sys.version,'cpuinfo':Path('/proc/cpuinfo').read_text().split('model name')[1].split('\n')[0].strip(':\t '),'sources':manifest['sources'],'timing_scope':'native in-memory adapter operation including setup and allocation; excludes file I/O, process startup, input copy, validation, and output destruction','units':'MiB/s = 1048576 bytes/s for aggregate reports','spatial_order':'C order (z,y,x), x fastest','SPERR_chunks':[min(256,n) for n in a.shape[::-1]],'tolerance_policy':'Pass nominal FP64 bound to the native API','aggregation':'arithmetic mean repeat time; sum field bytes divided by sum field mean time'}
  (a.output/'metadata.json').write_text(json.dumps(metadata,indent=2)+'\n')
  jobs=[(f,c) for f in files for c in a.codecs];random.Random(a.seed).shuffle(jobs)
- env=os.environ.copy();env.update({'OMP_NUM_THREADS':'1','OMP_THREAD_LIMIT':'1','OMP_DYNAMIC':'FALSE','OPENBLAS_NUM_THREADS':'1','MKL_NUM_THREADS':'1','NUMEXPR_NUM_THREADS':'1'})
+ env=os.environ.copy();env["LFCB_SPERR_THREADS"]="1";env.update({'OMP_NUM_THREADS':'1','OMP_THREAD_LIMIT':'1','OMP_DYNAMIC':'FALSE','OPENBLAS_NUM_THREADS':'1','MKL_NUM_THREADS':'1','NUMEXPR_NUM_THREADS':'1'})
  failures=[];hashes={}
  for file,codec in jobs:
   stem=file.stem+'__'+codec;job_file=a.output/(stem+'.jsonl');done=a.output/(stem+'.done.json')
@@ -42,7 +43,7 @@ def main():
    print('RESUME_SKIP',stem,flush=True);continue
   cmd=['taskset','-c',str(a.cpu),str(ROOT/'build/bin'/('bench_'+codec.lower())),str(file.resolve()),*map(str,a.shape),str(a.repetitions),str(a.warmups),*map(str,a.alphas)]
   print('START',stem,'alphas',a.alphas,datetime.datetime.now().isoformat(),flush=True)
-  count=0;bad=0;max_threads=0
+  count=0;bad=0;violated=0;max_threads=0
   log=(a.output/(stem+'.log')).open('w')
   stream=job_file.open('w')
   proc=subprocess.Popen(cmd,cwd=ROOT,env=env,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,bufsize=1)
@@ -53,12 +54,13 @@ def main():
    if line.startswith('LFCB_RESULT '):
     row=json.loads(line[len('LFCB_RESULT '):]);row.update({'dataset':'NYX','field':file.stem,'input_sha256':digest_hex,'shape':a.shape,'build_manifest_sha256':build_hash})
     stream.write(json.dumps(row,allow_nan=False)+'\n');stream.flush()
-    if row['status']!='ok':bad+=1
+    if not valid_measurement(row):bad+=1
+    violated+=not row['warmup'] and row['violations']>0
     if not row['warmup']:count+=1
     print('POINT',stem,'alpha',row['alpha'],'repeat',row['repeat'],'warmup',row['warmup'],'status',row['status'],flush=True)
   rc=proc.wait();stream.close();log.close()
   status='ok' if rc==0 and count==len(a.alphas)*a.repetitions and bad==0 and max_threads<=1 else 'failed'
-  result={'status':status,'returncode':rc,'measured_records':count,'bad_records':bad,'max_observed_threads':max_threads,'command':cmd,'input_sha256':digest_hex}
+  result={'status':status,'returncode':rc,'measured_records':count,'bad_records':bad,'violated_runs':violated,'max_observed_threads':max_threads,'command':cmd,'input_sha256':digest_hex}
   done.write_text(json.dumps(result,indent=2)+'\n')
   print('DONE',stem,result,flush=True)
   if status!='ok':failures.append(stem)

@@ -25,6 +25,8 @@ def evaluate(original: np.ndarray, reconstructed: np.ndarray, bound: float) -> d
     lo, hi = float(np.min(original)), float(np.max(original))
     value_range = hi - lo
     psnr = 20 * (math.log10(value_range) - math.log10(rmse)) if value_range > 0 and rmse > 0 else None
-    return {"max_abs_error": max_error, "mean_error": float(np.mean(delta)), "rmse": rmse,
-            "psnr_db": psnr, "error_bound_violations": int(np.count_nonzero(absolute > bound)),
+    violations = int(np.count_nonzero(absolute > bound))
+    return {"violations": violations, "max_error_ratio": max_error / bound if bound > 0 else None,
+            "max_abs_error": max_error, "mean_error": float(np.mean(delta)), "rmse": rmse,
+            "psnr_db": psnr, "error_bound_violations": violations,
             "bound_satisfied": bool(max_error <= bound)}

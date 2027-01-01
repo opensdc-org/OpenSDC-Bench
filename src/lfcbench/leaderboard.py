@@ -74,7 +74,7 @@ class RankingMetricRegistry:
 
 
 def rank_entries(entries, *, metric, cohort):
-    """Rank verified records from exactly one cohort; missing values stay unranked.
+    """Rank audited records, including flagged violations, from exactly one cohort; missing values stay unranked.
 
     Each record has ``cohort``, ``codec``, ``status`` and ``metrics``. Cohort is
     an immutable protocol identifier covering dataset, input set, bound, machine,
@@ -89,7 +89,7 @@ def rank_entries(entries, *, metric, cohort):
         if not isinstance(name,str) or not name or name in seen:raise ValueError("duplicate or invalid codec")
         seen.add(name);value=item.get('metrics',{}).get(metric)
         valid=isinstance(value,(int,float)) and not isinstance(value,bool) and math.isfinite(value)
-        if item.get('status')=='verified' and valid:eligible.append((item,float(value)))
+        if item.get('status') in ('verified', 'violation') and valid:eligible.append((item,float(value)))
         else:unranked.append({**item,'rank':None})
     eligible.sort(key=lambda pair:((-pair[1] if spec.direction=='higher' else pair[1]),pair[0]['codec']))
     output=[];previous=None;rank=0

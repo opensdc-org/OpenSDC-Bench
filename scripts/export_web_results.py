@@ -8,12 +8,13 @@ import json
 import shutil
 import zipfile
 from pathlib import Path
+from native_protocol import valid_measurement
 
 MEASUREMENT_COLUMNS = (
     "dataset", "field", "dtype", "shape", "codec", "alpha", "repeat", "warmup",
     "original_bytes", "compressed_bytes", "compress_seconds", "decompress_seconds",
     "absolute_bound", "effective_bound", "max_abs_error", "rmse", "nrmse", "psnr_db",
-    "violations", "status", "reused",
+    "violations", "max_error_ratio", "status", "reused",
 )
 
 
@@ -25,7 +26,7 @@ def export_run(run, plots, output, name):
     audit = read_json(run / "audit.json")
     config = read_json(run / "config.json")
     metadata = read_json(run / "metadata.json")
-    if audit["status"] != "ok" or audit["strict_bound_violations"] or audit["max_observed_threads"] != 1:
+    if audit["status"] != "ok" or audit["max_observed_threads"] != 1:
         raise ValueError(f"Expected a completed and verified single-thread run: {run}")
 
     output.mkdir(parents=True, exist_ok=True)
@@ -57,7 +58,7 @@ def export_run(run, plots, output, name):
             with path.open() as handle:
                 for line in handle:
                     row = json.loads(line)
-                    if row["status"] != "ok" or row["violations"]:
+                    if not valid_measurement(row):
                         raise ValueError(f"Unaudited measurement: {path.name}")
                     formal += not row["warmup"]
                     warmups += row["warmup"]
@@ -82,7 +83,8 @@ def export_run(run, plots, output, name):
         "input_hashes_rechecked": audit["inputs_rehashed"],
         "excluded_fields": [{"dataset": row["dataset"], "field": row["field"], "reason": row["reason"]}
                             for row in audit["excluded_fields"]],
-        "rounding_adjustments": audit.get("rounding_adjusted_configurations", []),
+        "violated_elements": audit["violated_elements"],
+        "violated_warmups": audit["violated_warmups"],
         "cpu": metadata["cpuinfo"].strip(),
         "timing_scope": metadata["timing_scope"],
         "native_benchmark_revision": audit["project_commit"],
@@ -95,6 +97,7 @@ def export_run(run, plots, output, name):
     for row in rows:
         point = {key: row[key] for key in ("dataset", "dtype", "codec")}
         point["fields"] = int(row["fields"])
+        point["violated_fields"] = int(row["violated_fields"])
         point.update({key: float(row[key]) if row[key] else None for key in number_keys})
         table.append(point)
     return {**report, "datasets": config["datasets"], "bounds": config["alphas"], "table": table,

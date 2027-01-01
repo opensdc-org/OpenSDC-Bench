@@ -168,10 +168,13 @@ def run_config(path: Path, output: Path, registry):
                     base["compressor_registration"] = registry.describe(name)
                     abs_error = absolute_bound(bound, data_info)
                     base["absolute_error_bound"] = abs_error.value
-                    for _ in range(config["warmups"]):
+                    for warmup in range(config["warmups"]):
                         _, warm_metrics = run_trial(registry, name, options, array, abs_error)
                         if not warm_metrics["bound_satisfied"]:
-                            raise ValueError("warmup violated the error bound")
+                            base.setdefault("warmup_violations", []).append({
+                                "index": warmup + 1, "violations": warm_metrics["violations"],
+                                "max_abs_error": warm_metrics["max_abs_error"],
+                                "max_error_ratio": warm_metrics["max_error_ratio"]})
                 except Exception as exc:
                     write({**base, "status": "error", "stage": "setup_or_warmup", "repeat": None,
                            "error_message": f"{type(exc).__name__}: {exc}"})

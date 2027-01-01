@@ -16,7 +16,7 @@ def main():
  common=['g++','-std=c++20','-O3','-march=native','-ffp-contract=off','-Inative_typed']
  specs={
   'PFPL':['native_typed/pfpl.cpp','native_typed/pfpl_encode.cpp','native_typed/pfpl_decode.cpp','-mno-fma','-Wno-unknown-pragmas'],
-  'SPERR':['native_typed/sperr.cpp','-Ithird_party/SPERR/include','-Ibuild/SPERR','build/SPERR/src/libSPERR.a'],
+  'SPERR':['native_typed/sperr.cpp','-Ithird_party/SPERR/include','-Ibuild/SPERR','build/SPERR/src/libSPERR.a','-fopenmp'],
   'ZFP':['native_typed/zfp.cpp','-Ithird_party/zfp/include','-Ibuild/ZFP/include','build/ZFP/lib/libzfp.a'],
   'SZ3':['native_typed/sz3.cpp','-Ithird_party/SZ3/include','-Ibuild/SZ3/include','-DSZ3_DEBUG_TIMINGS=0','-DSZ3_USE_SKA_HASH=1','-fopenmp','-lzstd'],
   'Falcons':['native_typed/falcons.cpp','-Ithird_party/Falcons/include','-Ibuild/Falcons/include','-DFalcons_DEBUG_TIMINGS=0','-DFalcons_USE_SKA_HASH=1','-fopenmp','build/Falcons/libFalcons_fse.a','-lzstd'],

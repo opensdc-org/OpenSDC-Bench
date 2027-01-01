@@ -3,11 +3,12 @@
 import argparse,hashlib,json,math
 from pathlib import Path
 from run_sdrbench import sha,dump
+from native_protocol import valid_measurement
 def audit(root,check_inputs=False,*,write_report=True):
  root=Path(root).resolve();cfg=json.loads((root/'config.json').read_text());meta=json.loads((root/'metadata.json').read_text())
  for kind,digest in cfg['builds'].items():
   if sha(root/(kind+'_build_manifest.json'))!=digest:raise ValueError('Archived build manifest changed: '+kind)
- count=warmups=reused=jobs=refill_warmups=0;max_threads=0;deterministic=True;digests={};adjustments=[]
+ count=warmups=reused=jobs=refill_warmups=0;max_threads=0;deterministic=True;digests={};violated=points=warm_bad=0
  for field in cfg['fields']:
   dataset=field['dataset'];path=Path(field['path']);shape=field['shape'];size=8 if field['dtype']=='float64' else 4
   for codec in cfg['codecs']:
@@ -25,12 +26,6 @@ def audit(root,check_inputs=False,*,write_report=True):
    if len(rows)!=len(cfg['alphas'])*(cfg['repetitions']+cfg['warmups']):raise ValueError('Wrong record count: '+stem)
    for alpha in cfg['alphas']:
     rr=[r for r in rows if r['alpha']==alpha]
-    if any('native_alpha' in r for r in rr):
-     bounds={(r.get('native_alpha',alpha),r['effective_bound']) for r in rr}
-     if len(bounds)!=1 or not all('native_alpha' in r for r in rr):raise ValueError('Inconsistent retry policy: '+stem)
-     actual,effective=next(iter(bounds))
-     adjustments.append({'dataset':dataset,'field':field['field'],'codec':codec,'alpha':alpha,
-                         'nominal_bound':rr[0]['absolute_bound'],'effective_bound':effective,'native_alpha':actual})
     for warm,numbers in [(False,set(range(1,cfg['repetitions']+1))),(True,set(range(1-cfg['warmups'],1)))]:
      selected=[r for r in rr if r['warmup']==warm]
      if len(selected)!=len(numbers) or {r['repeat'] for r in selected}!=numbers:raise ValueError('Coverage failure: '+stem)
@@ -40,18 +35,20 @@ def audit(root,check_inputs=False,*,write_report=True):
      and r['dtype']==field['dtype'] and r['elements']==math.prod(shape) and r['original_bytes']==size*math.prod(shape)
      and r['input_sha256']==done['input_sha256'] and r['cpu']==cfg['cpu']
      and r['build_manifest_sha256']==cfg['builds'][r['build_kind']]
-     and r['status']=='ok' and r['violations']==0 and r['nonfinite']==0
-     and r['max_abs_error']<=r['absolute_bound'] and 0<r['effective_bound']<=r['absolute_bound']
+     and valid_measurement(r)
      and r['min']==field['min'] and r['max']==field['max']
      and r['absolute_bound']==r['alpha']*(r['max']-r['min']) and r['compressed_bytes']>0)
     valid &= all(math.isfinite(r[k]) and r[k]>0 for k in ('compress_seconds','decompress_seconds'))
     if not valid:raise ValueError('Invalid record: '+dataset+'/'+stem+' '+str(r))
+   violated+=sum(r['violations']>0 for r in rows if not r['warmup'])
+   points+=sum(r['violations'] for r in rows if not r['warmup'])
+   warm_bad+=sum(r['violations']>0 for r in rows if r['warmup'])
    count+=sum(not r['warmup'] for r in rows);warmups+=sum(r['warmup'] for r in rows)
    reused+=sum(not r['warmup'] and r.get('reused',False) for r in rows);jobs+=1
  report={'status':'ok','datasets':cfg['datasets'],'tested_fields':len(cfg['fields']),'excluded_fields':cfg['excluded'],
   'jobs':jobs,'measured_records':count,'warmup_records':warmups,'additional_refill_warmups_logged':refill_warmups,'reused_measured_records':reused,
-  'strict_bound_violations':0,'max_observed_threads':max_threads,'cpu':cfg['cpu'],'inputs_rehashed':check_inputs,
-  'rounding_adjusted_configurations':adjustments,
+  'strict_bound_violations':violated,'max_observed_threads':max_threads,'cpu':cfg['cpu'],'inputs_rehashed':check_inputs,
+  'violated_elements':points,'violated_warmups':warm_bad,
   'repeat_size_and_error_metrics_identical':bool(deterministic),'project_commit':meta['project_commit']}
  if write_report:dump(root/'audit.json',report)
  return report

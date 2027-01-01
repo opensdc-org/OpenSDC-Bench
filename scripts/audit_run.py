@@ -2,6 +2,7 @@
 """Check repetition coverage, strict error bounds, affinity, and provenance."""
 import argparse, hashlib, json, math, subprocess
 from pathlib import Path
+from native_protocol import valid_measurement
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -16,7 +17,7 @@ def audit(run, check_inputs=False):
     for name, expected in manifest['native_sha256'].items():
         if hashlib.sha256((ROOT/name).read_bytes()).hexdigest() != expected:
             raise ValueError('Native source changed since build: '+name)
-    count = warmups = jobs = 0
+    count = warmups = jobs = violated = points = warm_bad = 0
     deterministic = True
     for filename in cfg['files']:
         source = Path(filename)
@@ -52,15 +53,16 @@ def audit(run, check_inputs=False):
                     and r['shape'] == cfg['shape'] and r['cpu'] == cfg['cpu']
                     and r['build_manifest_sha256'] == digest
                     and r['input_sha256'] == done['input_sha256']
-                    and r['status'] == 'ok' and r['violations'] == 0 and r['nonfinite'] == 0
-                    and r['max_abs_error'] <= r['absolute_bound']
-                    and r['effective_bound'] <= r['absolute_bound']
+                    and valid_measurement(r)
                     and r['original_bytes'] == 4*math.prod(cfg['shape'])
                     and r['elements'] == math.prod(cfg['shape'])
                     and r['compressed_bytes'] > 0)
                 valid &= all(math.isfinite(r[k]) and r[k] > 0 for k in ('compress_seconds','decompress_seconds','absolute_bound','effective_bound'))
                 if not valid:
                     raise ValueError('Invalid record: '+stem+' '+str(r))
+            violated += sum(r['violations'] > 0 for r in rows if not r['warmup'])
+            points += sum(r['violations'] for r in rows if not r['warmup'])
+            warm_bad += sum(r['violations'] > 0 for r in rows if r['warmup'])
             count += sum(not r['warmup'] for r in rows)
             warmups += sum(r['warmup'] for r in rows)
             jobs += 1
@@ -69,7 +71,7 @@ def audit(run, check_inputs=False):
     except subprocess.CalledProcessError:
         commit = None
     result = {'status':'ok','jobs':jobs,'measured_records':count,'warmup_records':warmups,
-        'strict_bound_violations':0,'cpu':cfg['cpu'],'max_observed_threads':1,
+        'strict_bound_violations':violated,'violated_elements':points,'violated_warmups':warm_bad,'cpu':cfg['cpu'],'max_observed_threads':1,
         'inputs_rehashed':check_inputs,'repeat_size_and_error_metrics_identical':bool(deterministic),
         'project_commit_at_audit':commit,'build_manifest_sha256':digest}
     (run/'audit.json').write_text(json.dumps(result,indent=2)+'\n')
